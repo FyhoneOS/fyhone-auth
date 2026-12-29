@@ -681,7 +681,10 @@ func CheckApiPermission(userId string, organization string, path string, method 
 }
 
 func IsUserOfApplication(user *User, application *Application) (bool, error) {
-	if user.IsGlobalAdmin() || user.Owner == application.Organization || application.IsShared || application.IsExternalUser(user) {
+	if user.IsGlobalAdmin() || user.Owner == application.Organization || application.AllowsUsersOfAnyOrganization() || application.IsExternalUser(user) {
+		return true, nil
+	}
+	if application.Name == CasdoorApplication && application.Organization == CasdoorOrganization && user.IsAdmin {
 		return true, nil
 	}
 
@@ -783,7 +786,7 @@ func checkUserOrganizationSignin(application *Application, user *User, clientIp 
 }
 
 func getLoginPermissionOrganization(userOwner string, application *Application) string {
-	if application.IsShared {
+	if application.AllowsUsersOfAnyOrganization() {
 		return userOwner
 	}
 	return application.Organization

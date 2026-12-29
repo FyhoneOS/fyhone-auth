@@ -330,7 +330,8 @@
 
   // a link to a third-party account that already belongs to another account asks to merge the two
   function shouldFallbackToReact(res) {
-    return res.data === "RequiredMfa" || res.data === "NextMfa" || res.data === "SelectPlan" || res.data === "BuyPlanResult" || res.data3 ||
+    return res.data === "RequiredMfa" || res.data === "NextMfa" || res.data === "SelectPlan" || res.data === "BuyPlanResult" ||
+      res.data === "SelectOrganization" || res.data === "SignupOrganization" || res.data3 ||
       !!(res.data && typeof res.data === "object" && res.data.merge === true);
   }
 
@@ -406,6 +407,19 @@
       userCode: innerParams.get("userCode") || "",
       codeVerifier: codeVerifier
     };
+    try {
+      var signupIntent = JSON.parse(sessionStorage.getItem("oauthSignupIntent") || "{}");
+      if (signupIntent && typeof signupIntent === "object") {
+        if (signupIntent.createOrganization) {
+          body.createOrganization = true;
+          body.organizationDisplayName = signupIntent.organizationDisplayName || "";
+        }
+        if (signupIntent.invitationCode) {
+          body.invitationCode = signupIntent.invitationCode;
+        }
+      }
+    } catch (e) {
+    }
 
     if (codeVerifier) {
       clearCodeVerifier(params.get("state"));

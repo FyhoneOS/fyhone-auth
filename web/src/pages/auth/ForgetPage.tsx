@@ -44,6 +44,8 @@ export default function ForgetPage() {
   const [passwordFocused, setPasswordFocused] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [accountError, setAccountError] = React.useState(false);
+  const [signinOrganizations, setSigninOrganizations] = React.useState<any[]>([]);
+  const [selectedSigninOrg, setSelectedSigninOrg] = React.useState<any>(null);
 
   React.useEffect(() => {
     ApplicationBackend.getApplication("admin", applicationName)
@@ -87,15 +89,9 @@ export default function ForgetPage() {
     return i18next.t("login:username, Email or phone");
   };
 
-  const findAccount = () => {
-    const identifier = username.trim();
-    if (identifier === "") {
-      setAccountError(true);
-      return;
-    }
-
+  const loadAccount = (organizationName: string, identifier: string) => {
     setLoading(true);
-    AuthBackend.getEmailAndPhone(application.organization, identifier)
+    AuthBackend.getEmailAndPhone(organizationName, identifier)
       .then((res: any) => {
         if (res.status !== "ok") {
           Setting.showMessage("error", res.msg);
@@ -118,11 +114,49 @@ export default function ForgetPage() {
       .finally(() => setLoading(false));
   };
 
+  const findAccount = () => {
+    const identifier = username.trim();
+    if (identifier === "") {
+      setAccountError(true);
+      return;
+    }
+
+    if (selectedSigninOrg?.name) {
+      loadAccount(selectedSigninOrg.name, identifier);
+      return;
+    }
+
+    setLoading(true);
+    AuthBackend.getSigninOrganizations(application.name, identifier)
+      .then((res: any) => {
+        if (res.status !== "ok") {
+          Setting.showMessage("error", res.msg);
+          setLoading(false);
+          return;
+        }
+        const organizations = res.data ?? [];
+        if (organizations.length === 0) {
+          Setting.showMessage("error", i18next.t("login:No organization found for this account"));
+          setLoading(false);
+          return;
+        }
+        setSigninOrganizations(organizations);
+        if (organizations.length === 1) {
+          setSelectedSigninOrg(organizations[0]);
+          loadAccount(organizations[0].name, identifier);
+          return;
+        }
+        setSelectedSigninOrg(null);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  };
+
   const verifyCode = () => {
     setLoading(true);
     UserBackend.verifyCode({
       application: application.name,
-      organization: application.organization,
+      organization: selectedSigninOrg?.name || application.organization,
       // the backend derives the code type from "username", so it must be the destination
       username: method === "email" ? dest.email : dest.phone,
       name: account,
@@ -141,7 +175,7 @@ export default function ForgetPage() {
   };
 
   const resetPassword = async() => {
-    const complexityError = checkPasswordComplexity(password, application.organizationObj?.passwordOptions);
+    const complexityError = checkPasswordComplexity(password, selectedSigninOrg?.passwordOptions ?? application.organizationObj?.passwordOptions);
     if (complexityError !== "") {
       Setting.showMessage("error", complexityError);
       return;
@@ -156,7 +190,7 @@ export default function ForgetPage() {
     if (linkCode) {
       const verifyRes: any = await UserBackend.verifyCode({
         application: application.name,
-        organization: application.organization,
+        organization: selectedSigninOrg?.name || application.organization,
         username: queryParams.get("dest") ?? "",
         name: account,
         code: linkCode,
@@ -169,7 +203,7 @@ export default function ForgetPage() {
       }
     }
 
-    const organization = application.organizationObj;
+    const organization = selectedSigninOrg || application.organizationObj;
     let newPassword = password;
     if (organization?.passwordObfuscatorType && organization.passwordObfuscatorType !== "Plain") {
       const [cipher, errorMessage] = Obfuscator.encryptByPasswordObfuscator(
@@ -185,7 +219,7 @@ export default function ForgetPage() {
       newPassword = cipher;
     }
 
-    UserBackend.setPassword(application.organization, account, "", newPassword, code)
+    UserBackend.setPassword(selectedSigninOrg?.name || application.organization, account, "", newPassword, code)
       .then((res: any) => {
         if (res.status === "ok") {
           Setting.showMessage("success", i18next.t("user:Password set successfully"));
@@ -288,6 +322,8 @@ export default function ForgetPage() {
                 onChange={(e) => {
                   setUsername(e.target.value);
                   setAccountError(false);
+                  setSigninOrganizations([]);
+                  setSelectedSigninOrg(null);
                 }}
               />
               {accountError ? (
@@ -296,6 +332,25 @@ export default function ForgetPage() {
                 </p>
               ) : null}
             </div>
+            {signinOrganizations.length > 1 && !selectedSigninOrg ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">{i18next.t("login:Choose an organization to sign in")}</p>
+                {signinOrganizations.map((organization: any) => (
+                  <Button
+                    key={organization.name}
+                    type="button"
+                    variant="outline"
+                    className="h-12 w-full justify-start"
+                    onClick={() => {
+                      setSelectedSigninOrg(organization);
+                      loadAccount(organization.name, username.trim());
+                    }}
+                  >
+                    {organization.displayName || organization.name}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
             <Button type="submit" className="w-full" loading={loading}>
               {i18next.t("forget:Next Step")}
             </Button>
@@ -348,6 +403,7 @@ export default function ForgetPage() {
                 application={application}
                 applicationId={Setting.getApplicationName(application)}
                 checkUser={account}
+                organization={selectedSigninOrg?.name || application.organization}
                 onComplete={() => {
                   if (!loading) {
                     verifyCode();
@@ -380,7 +436,7 @@ export default function ForgetPage() {
               />
               {passwordFocused ? (
                 <PasswordRequirements
-                  options={application.organizationObj?.passwordOptions}
+                  options={selectedSigninOrg?.passwordOptions ?? application.organizationObj?.passwordOptions}
                   password={password}
                 />
               ) : null}

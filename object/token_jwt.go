@@ -832,10 +832,8 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 	}
 	claims.Amr = options.Amr
 
-	// a URL client_id is kept as it is, the client checks it
-	if application.IsShared && !IsClientIdMetadataUrl(application.ClientId) {
-		claims.Audience = []string{application.ClientId + "-org-" + user.Owner}
-	}
+	// keep aud as the application client ID so existing SDKs can verify the token
+	// without knowing the organization chosen on the sign-in page
 
 	// the ID token is its own JWT so that it can't be replayed as the access token (RFC 8725 3.12),
 	// and its audience stays the client even when an RFC 8707 resource retargets the access token

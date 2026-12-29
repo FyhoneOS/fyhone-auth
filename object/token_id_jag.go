@@ -208,11 +208,17 @@ func getIdJagTargetApplication(application *Application, user *User, audience st
 		}
 	}
 
-	if user.Owner != targetApplication.Organization && !targetApplication.IsShared {
-		return nil, &TokenError{
-			Error:            InvalidTarget,
-			ErrorDescription: fmt.Sprintf("the application: %s does not serve the organization of the user: %s", targetApplication.Name, user.GetId()),
-		}, nil
+	if user.Owner != targetApplication.Organization && !targetApplication.AllowsUsersOfAnyOrganization() {
+		allowed, allowErr := IsUserOfApplication(user, targetApplication)
+		if allowErr != nil {
+			return nil, nil, allowErr
+		}
+		if !allowed {
+			return nil, &TokenError{
+				Error:            InvalidTarget,
+				ErrorDescription: fmt.Sprintf("the application: %s does not serve the organization of the user: %s", targetApplication.Name, user.GetId()),
+			}, nil
+		}
 	}
 
 	return targetApplication, nil, nil
@@ -221,7 +227,7 @@ func getIdJagTargetApplication(application *Application, user *User, audience st
 // checkIdJagPermission is the sign-in permission check, except that an application nobody is granted stays closed
 func checkIdJagPermission(user *User, application *Application) (bool, error) {
 	permissionOrganization := application.Organization
-	if application.IsShared {
+	if application.AllowsUsersOfAnyOrganization() {
 		permissionOrganization = user.Owner
 	}
 

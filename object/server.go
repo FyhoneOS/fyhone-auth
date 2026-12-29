@@ -361,7 +361,7 @@ func IsServerAllowed(user *User, owner string, name string) (bool, error) {
 	if err != nil || application == nil {
 		return false, err
 	}
-	if application.Organization != owner && !application.IsShared {
+	if application.Organization != owner && !application.AllowsUsersOfAnyOrganization() {
 		return false, nil
 	}
 

@@ -107,7 +107,7 @@ func (c *ApiController) GetInvitationCodeInfo() {
 		return
 	}
 
-	invitation, msg := object.GetInvitationByCode(code, application.Organization, c.GetAcceptLanguage())
+	invitation, msg := object.FindSignupInvitation(application, code, c.GetAcceptLanguage())
 	if msg != "" {
 		c.ResponseError(msg)
 		return

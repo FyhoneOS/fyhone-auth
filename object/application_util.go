@@ -913,7 +913,7 @@ func (application *Application) IsSignupAllowedFor(organization string) bool {
 	if organization == "built-in" {
 		return false
 	}
-	if application.IsShared {
+	if application.IsShared || application.RequiresSignupOrganizationChoice() {
 		return true
 	}
 	return organization == application.Organization

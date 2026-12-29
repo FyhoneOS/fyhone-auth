@@ -63,6 +63,16 @@ export function signup(values, oAuthParams) {
   }).then(res => res.json());
 }
 
+export function getSigninOrganizations(application, username) {
+  return fetch(`${authConfig.serverUrl}/api/get-signin-organizations?application=${encodeURIComponent(application)}&username=${encodeURIComponent(username)}`, {
+    method: "GET",
+    credentials: "include",
+    headers: {
+      "Accept-Language": Setting.getAcceptLanguage(),
+    },
+  }).then((res) => res.json());
+}
+
 export function getEmailAndPhone(organization, username) {
   return fetch(`${authConfig.serverUrl}/api/get-email-and-phone?organization=${organization}&username=${encodeURIComponent(username)}`, {
     method: "GET",

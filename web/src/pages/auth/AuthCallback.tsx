@@ -7,6 +7,7 @@ import {Loading} from "@/components/common/Loading";
 import {AuthLayout} from "@/components/auth/AuthLayout";
 import {MfaVerify, NextMfa} from "@/components/auth/MfaVerify";
 import {RedirectForm} from "@/components/auth/RedirectForm";
+import {OAuthOrganizationPanel, clearOAuthSignupIntent, readOAuthSignupIntent} from "@/components/auth/OAuthOrganizationPanel";
 import * as Provider from "@/auth/Provider";
 import * as Util from "@/auth/Util";
 import * as ApplicationBackend from "@/backend/ApplicationBackend";
@@ -118,6 +119,8 @@ export default function AuthCallback() {
   const [signinAgainUrl, setSigninAgainUrl] = React.useState<string | null>(null);
   // signed in for the device verification page: the user goes back to the device, so stay here
   const [deviceDone, setDeviceDone] = React.useState(false);
+  const [organizationChoice, setOrganizationChoice] = React.useState<{signup: boolean; organizations: any[]; body: Record<string, any>; authParams: any; onSuccess: (res: any) => void} | null>(null);
+  const [completingOrganization, setCompletingOrganization] = React.useState(false);
   const startedRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -213,6 +216,7 @@ export default function AuthCallback() {
       userCode: innerParams.get("userCode") || "",
       codeVerifier,
       language: Setting.getSigninLanguage(),
+      ...readOAuthSignupIntent(),
     };
 
     if (codeVerifier) {
@@ -331,6 +335,19 @@ export default function AuthCallback() {
       } else if (res.data === "BuyPlanResult") {
         const sub = res.data2;
         Setting.goToLink(`/buy-plan/${sub.owner}/${sub.pricing}/result?subscription=${sub.name}`);
+      } else if (res.data === "SelectOrganization" || res.data === "SignupOrganization") {
+        if (applicationName) {
+          ApplicationBackend.getApplication("admin", applicationName).then((appRes: any) => {
+            setApplication(appRes.status === "ok" ? appRes.data : null);
+          });
+        }
+        setOrganizationChoice({
+          signup: res.data === "SignupOrganization",
+          organizations: res.data2 ?? [],
+          body,
+          authParams,
+          onSuccess: (choiceRes: any) => checkMfa(choiceRes, authParams, onDone),
+        });
       } else {
         onDone(res);
       }
@@ -410,6 +427,43 @@ export default function AuthCallback() {
           mfaProps={mfa.props}
           application={application}
           onSuccess={(res) => mfa.onSuccess(res)}
+        />
+      </AuthLayout>
+    );
+  }
+
+  if (organizationChoice !== null) {
+    const complete = (payload: Record<string, any>) => {
+      setCompletingOrganization(true);
+      AuthBackend.login({
+        type: organizationChoice.body.type,
+        application: organizationChoice.body.application,
+        method: "complete-oauth",
+        language: organizationChoice.body.language,
+        ...payload,
+      }, organizationChoice.authParams)
+        .then((res: any) => {
+          if (res.status === "ok") {
+            clearOAuthSignupIntent();
+            setOrganizationChoice(null);
+            organizationChoice.onSuccess(res);
+          } else {
+            Setting.showMessage("error", res.msg);
+          }
+        })
+        .catch((error) => Setting.showMessage("error", `${i18next.t("general:Failed to connect to server")}: ${error}`))
+        .finally(() => setCompletingOrganization(false));
+    };
+
+    return (
+      <AuthLayout application={application}>
+        <OAuthOrganizationPanel
+          application={application}
+          signup={organizationChoice.signup}
+          organizations={organizationChoice.organizations}
+          loading={completingOrganization}
+          onSelectOrganization={(organization) => complete({organization})}
+          onSignup={(payload) => complete(payload)}
         />
       </AuthLayout>
     );

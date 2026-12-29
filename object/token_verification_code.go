@@ -112,7 +112,7 @@ func GetVerificationCodeToken(application *Application, username string, country
 		}
 
 		dest = username
-		user, err = getUserByEmailIgnoreCase(application.Organization, username)
+		user, err = GetUserByFieldsForSharedApp(application, application.Organization, username)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -120,7 +120,7 @@ func GetVerificationCodeToken(application *Application, username string, country
 		// a national number without a country code is the one of the user who has it, the
 		// same as /api/send-verification-code resolves it
 		if countryCode == "" && !strings.HasPrefix(username, "+") {
-			user, err = GetUserByPhone(application.Organization, username)
+			user, err = GetUserByFieldsForSharedApp(application, application.Organization, username)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -141,7 +141,7 @@ func GetVerificationCodeToken(application *Application, username string, country
 		}
 
 		if user == nil {
-			user, err = GetUserByPhone(application.Organization, dest)
+			user, err = GetUserByFieldsForSharedApp(application, application.Organization, dest)
 			if err != nil {
 				return nil, nil, err
 			}

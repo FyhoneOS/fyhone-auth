@@ -89,7 +89,7 @@ func (c *ApiController) SetMyVaultCredentialApplication() {
 			c.ResponseError(err.Error())
 			return
 		}
-		if application == nil || (application.Organization != user.Owner && !application.IsShared) {
+		if application == nil || (application.Organization != user.Owner && !application.AllowsUsersOfAnyOrganization()) {
 			c.ResponseError(fmt.Sprintf(c.T("auth:The application: %s does not exist"), c.Ctx.Input.Query("application")))
 			return
 		}
@@ -139,7 +139,7 @@ func (c *ApiController) GetVaultConnectInfo() {
 		c.ResponseError(err.Error())
 		return
 	}
-	if application == nil || (application.Organization != user.Owner && !application.IsShared) {
+	if application == nil || (application.Organization != user.Owner && !application.AllowsUsersOfAnyOrganization()) {
 		c.ResponseError(fmt.Sprintf(c.T("auth:The application: %s does not exist"), c.Ctx.Input.Query("application")))
 		return
 	}

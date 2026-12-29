@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Failed to add user",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Get init score failed, error: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "The application does not allow to sign up new account"
   },
   "application": {
@@ -28,7 +33,10 @@
     "Failed to create user, user information is invalid: %s": "Failed to create user, user information is invalid: %s",
     "Failed to login in: %s": "Failed to login in: %s",
     "Invalid token": "Invalid token",
+    "Please enter an account": "Please enter an account",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Please sign in again",
+    "Too many requests, please try again later": "Too many requests, please try again later",
     "Requested scope exceeds original device authorization scope": "Requested scope exceeds original device authorization scope",
     "Signing in with a verification code or a magic link is not enabled for your account": "Signing in with a verification code or a magic link is not enabled for your account",
     "State expected: %s, but got: %s": "State expected: %s, but got: %s",

@@ -5,6 +5,7 @@ import {Alert, AlertDescription} from "@/components/ui/alert";
 import {Loading} from "@/components/common/Loading";
 import {AuthLayout} from "@/components/auth/AuthLayout";
 import {MfaVerify, NextMfa} from "@/components/auth/MfaVerify";
+import {OAuthOrganizationPanel, clearOAuthSignupIntent, readOAuthSignupIntent} from "@/components/auth/OAuthOrganizationPanel";
 import {authConfig} from "@/auth/Auth";
 import * as ApplicationBackend from "@/backend/ApplicationBackend";
 import * as AuthBackend from "@/backend/AuthBackend";
@@ -36,6 +37,8 @@ export default function SamlCallback() {
   // than by sending the user back to /login with the pending login dropped.
   const [mfa, setMfa] = React.useState<PendingMfa | null>(null);
   const [application, setApplication] = React.useState<any>(null);
+  const [organizationChoice, setOrganizationChoice] = React.useState<{signup: boolean; organizations: any[]; body: Record<string, any>; param: string; onSuccess: (res: any) => void} | null>(null);
+  const [completingOrganization, setCompletingOrganization] = React.useState(false);
   const startedRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -89,6 +92,8 @@ export default function SamlCallback() {
       method: "signup",
       relayState: relayState,
       samlResponse: encodeURIComponent(samlResponse),
+      invitationCode: new URLSearchParams(window.location.search).get("invitationCode") || "",
+      ...readOAuthSignupIntent(),
     };
 
     const param =
@@ -137,6 +142,19 @@ export default function SamlCallback() {
       } else if (res.data === "BuyPlanResult") {
         const sub = res.data2;
         Setting.goToLink(`/buy-plan/${sub.owner}/${sub.pricing}/result?subscription=${sub.name}`);
+      } else if (res.data === "SelectOrganization" || res.data === "SignupOrganization") {
+        if (applicationName) {
+          ApplicationBackend.getApplication("admin", applicationName).then((appRes: any) => {
+            setApplication(appRes.status === "ok" ? appRes.data : null);
+          });
+        }
+        setOrganizationChoice({
+          signup: res.data === "SignupOrganization",
+          organizations: res.data2 ?? [],
+          body,
+          param,
+          onSuccess: (choiceRes: any) => checkMfa(choiceRes, onDone),
+        });
       } else {
         onDone(res);
       }
@@ -163,6 +181,43 @@ export default function SamlCallback() {
           mfaProps={mfa.props}
           application={application}
           onSuccess={(res) => mfa.onSuccess(res)}
+        />
+      </AuthLayout>
+    );
+  }
+
+  if (organizationChoice !== null) {
+    const complete = (payload: Record<string, any>) => {
+      setCompletingOrganization(true);
+      AuthBackend.loginWithSaml({
+        type: organizationChoice.body.type,
+        application: organizationChoice.body.application,
+        clientId: organizationChoice.body.clientId,
+        method: "complete-oauth",
+        ...payload,
+      }, organizationChoice.param)
+        .then((res: any) => {
+          if (res.status === "ok") {
+            clearOAuthSignupIntent();
+            setOrganizationChoice(null);
+            organizationChoice.onSuccess(res);
+          } else {
+            Setting.showMessage("error", res.msg);
+          }
+        })
+        .catch((error) => Setting.showMessage("error", `${i18next.t("general:Failed to connect to server")}: ${error}`))
+        .finally(() => setCompletingOrganization(false));
+    };
+
+    return (
+      <AuthLayout application={application}>
+        <OAuthOrganizationPanel
+          application={application}
+          signup={organizationChoice.signup}
+          organizations={organizationChoice.organizations}
+          loading={completingOrganization}
+          onSelectOrganization={(organization) => complete({organization})}
+          onSignup={(payload) => complete(payload)}
         />
       </AuthLayout>
     );

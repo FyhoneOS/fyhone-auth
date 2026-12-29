@@ -116,7 +116,7 @@ export function setPassword(userOwner, userName, oldPassword, newPassword, code:
   }).then(res => res.json());
 }
 
-export function sendCode(captchaType, captchaToken, clientSecret, method, countryCode: any = "", dest, type, applicationId, checkUser: any = "", signinPath: any = "") {
+export function sendCode(captchaType, captchaToken, clientSecret, method, countryCode: any = "", dest, type, applicationId, checkUser: any = "", signinPath: any = "", organization: any = "") {
   if (Setting.isValidEmail(dest) && type !== "email") {
     type = "email";
   }
@@ -133,6 +133,9 @@ export function sendCode(captchaType, captchaToken, clientSecret, method, countr
   formData.append("checkUser", checkUser);
   // the magic link comes back to the sign-in page it was asked for, with its OAuth request
   formData.append("signinPath", signinPath);
+  if (organization) {
+    formData.append("organization", organization);
+  }
   return fetch(`${Setting.ServerUrl}/api/send-verification-code`, {
     method: "POST",
     credentials: "include",

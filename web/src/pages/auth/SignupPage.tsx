@@ -6,6 +6,7 @@ import {Button} from "@/components/ui/button";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
+import {Tabs, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {CountryCodeSelect} from "@/components/common/CountryCodeSelect";
 import {MultiSelect} from "@/components/common/MultiSelect";
 import {PasswordInput} from "@/components/common/PasswordInput";
@@ -28,6 +29,7 @@ import * as InvitationBackend from "@/backend/InvitationBackend";
 import * as AuthBackend from "@/backend/AuthBackend";
 import {getSignupItemField, validateSignupItems} from "@/lib/signup-validation";
 import * as Setting from "@/lib/setting";
+import {writeOAuthSignupIntent} from "@/components/auth/OAuthOrganizationPanel";
 import {cn} from "@/lib/utils";
 
 /** The signup items Casdoor can render; anything else falls back to a text input. */
@@ -81,6 +83,7 @@ export default function SignupPage({application: applicationProp}: {application?
   const [invitation, setInvitation] = React.useState<any>(undefined);
   const [passwordFocused, setPasswordFocused] = React.useState(false);
   const [userLang, setUserLang] = React.useState("");
+  const [signupMode, setSignupMode] = React.useState<"create" | "join">("create");
 
   const applicationName = params.applicationName ?? authConfig.appName;
 
@@ -90,6 +93,7 @@ export default function SignupPage({application: applicationProp}: {application?
     if (applicationProp) {
       setApplication(applicationProp);
       setAgreed(getAgreementDefaultValue(applicationProp.signupItems));
+      setSignupMode(Setting.applicationRequiresSignupOrganizationChoice(applicationProp) && !applicationProp.disableSelfSignup ? "create" : "join");
       setValues((prev) => ({
         ...prev,
         application: applicationProp.name,
@@ -114,6 +118,8 @@ export default function SignupPage({application: applicationProp}: {application?
           setApplication(res.data);
           setAgreed(getAgreementDefaultValue(res.data.signupItems));
           const invitationCode = searchParams.get("invitationCode") ?? "";
+          const requiresChoice = Setting.applicationRequiresSignupOrganizationChoice(res.data);
+          setSignupMode(invitationCode !== "" || !requiresChoice || res.data.disableSelfSignup ? "join" : "create");
           setValues((prev) => ({
             ...prev,
             application: res.data.name,
@@ -133,6 +139,7 @@ export default function SignupPage({application: applicationProp}: {application?
               setInvitation(infoRes.data);
               setValues((prev) => ({
                 ...prev,
+                organization: infoRes.data?.owner || prev.organization,
                 ...(infoRes.data?.username ? {username: infoRes.data.username} : {}),
                 ...(infoRes.data?.email ? {email: infoRes.data.email} : {}),
                 ...(infoRes.data?.phone ? {phone: infoRes.data.phone} : {}),
@@ -196,6 +203,28 @@ export default function SignupPage({application: applicationProp}: {application?
     setErrors((prev) => (prev[key] ? {...prev, [key]: ""} : prev));
   };
 
+  const lookupInvitation = (code: string) => {
+    const invitationCode = code.trim();
+    if (!application || invitationCode === "") {
+      return;
+    }
+    InvitationBackend.getInvitationCodeInfo(invitationCode, Setting.getApplicationName(application)).then((infoRes: any) => {
+      if (infoRes.status === "error") {
+        setInvitation(undefined);
+        Setting.showMessage("error", infoRes.msg);
+        return;
+      }
+      setInvitation(infoRes.data);
+      setValues((prev) => ({
+        ...prev,
+        organization: infoRes.data?.owner || prev.organization,
+        ...(infoRes.data?.username ? {username: infoRes.data.username} : {}),
+        ...(infoRes.data?.email ? {email: infoRes.data.email} : {}),
+        ...(infoRes.data?.phone ? {phone: infoRes.data.phone} : {}),
+      }));
+    });
+  };
+
   /** the inline message under a field, as the antd Form.Item shows it */
   const fieldError = (field: string) =>
     errors[field] ? <p className="text-xs text-destructive">{errors[field]}</p> : null;
@@ -223,8 +252,8 @@ export default function SignupPage({application: applicationProp}: {application?
 
   const signinLink = Setting.getStoredSigninUrl(application) || Setting.getLoginLink(application) || "/login";
 
-  // without self signup, only an invitation link opens the signup form
-  if (!Setting.isSignupAllowed(application) || (application.disableSelfSignup && !values.invitationCode)) {
+  // without self signup, only an invitation opens the signup form; product apps can type the code on the page
+  if (!Setting.isSignupAllowed(application) || (application.disableSelfSignup && !values.invitationCode && !Setting.applicationRequiresSignupOrganizationChoice(application))) {
     return (
       <AuthLayout preview={!!applicationProp} application={application} hideLogo={hideLogo}>
         <div className="space-y-4">
@@ -245,7 +274,12 @@ export default function SignupPage({application: applicationProp}: {application?
   const isVerifiedItem = (item: any) => !!verifiedAddress && (
     item.name === (verifiedAddress.type === "email" ? "Email" : "Phone") || item.name === "Email or Phone" || item.name === "Phone or Email"
   );
-  const shownItems = verifiedAddress ? [...items.filter(isVerifiedItem), ...items.filter((item: any) => !isVerifiedItem(item))] : items;
+  const needsOrganizationChoice = Setting.applicationRequiresSignupOrganizationChoice(application);
+  const canCreateOrganization = needsOrganizationChoice && !application.disableSelfSignup;
+  const creatingOrganization = canCreateOrganization && signupMode === "create";
+  const signupOrganization = invitation?.owner || (creatingOrganization ? application.organization : (values.organization || application.organization));
+  const visibleItems = needsOrganizationChoice ? items.filter((item: any) => item.name !== "Invitation code") : items;
+  const shownItems = verifiedAddress ? [...visibleItems.filter(isVerifiedItem), ...visibleItems.filter((item: any) => !isVerifiedItem(item))] : visibleItems;
   // "First, last" splits the display name into two fields, which then replace the
   // separate First name / Last name items; Chinese names are not split
   const splitDisplayName =
@@ -274,10 +308,16 @@ export default function SignupPage({application: applicationProp}: {application?
 
     // the antd form runs these as Form rules; without them an organization's
     // signup-item regex and the phone / email / password checks are ignored
-    const validated = items.map((item: any) =>
+    const validated = visibleItems.map((item: any) =>
       item.name === "Email or Phone" || item.name === "Phone or Email" ? emailOrPhoneItem(item) : item,
     );
     const found = validateSignupItems(validated, {...values, agreement: agreed}, application);
+    if (creatingOrganization && !(values.organizationDisplayName ?? "").trim()) {
+      found.organizationDisplayName = i18next.t("signup:Please input the enterprise name!");
+    }
+    if (needsOrganizationChoice && !creatingOrganization && !(values.invitationCode ?? "").trim()) {
+      found.invitationCode = i18next.t("signup:Please input your invitation code!");
+    }
     setErrors(found);
     const firstError = Object.values(found)[0];
     if (firstError) {
@@ -288,7 +328,10 @@ export default function SignupPage({application: applicationProp}: {application?
     const payload: Record<string, any> = {
       ...values,
       application: application.name,
-      organization: application.organization,
+      organization: creatingOrganization ? application.organization : (invitation?.owner || values.organization || application.organization),
+      createOrganization: creatingOrganization,
+      organizationDisplayName: creatingOrganization ? (values.organizationDisplayName ?? "").trim() : "",
+      invitationCode: creatingOrganization ? "" : (values.invitationCode ?? ""),
       plan: searchParams.get("plan"),
       pricing: searchParams.get("pricing"),
       agreement: agreed,
@@ -309,7 +352,7 @@ export default function SignupPage({application: applicationProp}: {application?
     }
     if (captchaRule === Setting.CaptchaRule.Dynamic || captchaRule === Setting.CaptchaRule.InternetOnly) {
       AuthBackend.getCaptchaStatus({
-        organization: application.organization,
+        organization: signupOrganization,
         username: payload.username,
         application: application.name,
       })
@@ -422,9 +465,10 @@ export default function SignupPage({application: applicationProp}: {application?
             method="signup"
             destType="email"
             dest={values.email ?? ""}
-            disabled={!Setting.isValidEmail(values.email ?? "")}
+            disabled={!Setting.isValidEmail(values.email ?? "") || (needsOrganizationChoice && !creatingOrganization && !invitation?.owner)}
             application={application}
             applicationId={Setting.getApplicationName(application)}
+            organization={signupOrganization}
           />
         </div>
       ) : null}
@@ -468,9 +512,10 @@ export default function SignupPage({application: applicationProp}: {application?
             destType="phone"
             dest={values.phone ?? ""}
             countryCode={values.countryCode ?? ""}
-            disabled={!Setting.isValidPhone(values.phone ?? "", values.countryCode ?? "")}
+            disabled={!Setting.isValidPhone(values.phone ?? "", values.countryCode ?? "") || (needsOrganizationChoice && !creatingOrganization && !invitation?.owner)}
             application={application}
             applicationId={Setting.getApplicationName(application)}
+            organization={signupOrganization}
           />
         </div>
       ) : null}
@@ -625,7 +670,8 @@ export default function SignupPage({application: applicationProp}: {application?
     }
     case "Invitation code":
       return renderTextItem(item, "invitationCode", i18next.t("application:Invitation code"), {
-        disabled: invitation !== undefined,
+        disabled: invitation !== undefined && (searchParams.get("invitationCode") ?? "") !== "",
+        onBlur: (e: React.FocusEvent<HTMLInputElement>) => lookupInvitation(e.target.value),
       });
     case "Agreement":
       // the application's own terms and privacy documents open in a dialog, as in the antd page
@@ -662,7 +708,28 @@ export default function SignupPage({application: applicationProp}: {application?
             application={application}
             method="signup"
             rule={Setting.getProvidersRule(application, item)}
-            onBeforeClick={checkAgreement}
+            onBeforeClick={() => {
+              if (!checkAgreement()) {
+                return false;
+              }
+              if (!needsOrganizationChoice) {
+                return true;
+              }
+              if (creatingOrganization && !(values.organizationDisplayName ?? "").trim()) {
+                Setting.showMessage("error", i18next.t("signup:Please input the enterprise name!"));
+                return false;
+              }
+              if (!creatingOrganization && !(values.invitationCode ?? "").trim()) {
+                Setting.showMessage("error", i18next.t("signup:Please input your invitation code!"));
+                return false;
+              }
+              writeOAuthSignupIntent({
+                createOrganization: creatingOrganization,
+                organizationDisplayName: creatingOrganization ? (values.organizationDisplayName ?? "").trim() : "",
+                invitationCode: creatingOrganization ? "" : (values.invitationCode ?? "").trim(),
+              });
+              return true;
+            }}
           />
         </div>
       );
@@ -745,6 +812,57 @@ export default function SignupPage({application: applicationProp}: {application?
       }
     >
       <form className="space-y-4" onSubmit={submit}>
+        {needsOrganizationChoice ? (
+          <div className="space-y-4">
+            {canCreateOrganization ? (
+              <Tabs
+                value={signupMode}
+                onValueChange={(value) => {
+                  setSignupMode(value as "create" | "join");
+                  if (value === "create") {
+                    setInvitation(undefined);
+                  }
+                }}
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="create">{i18next.t("signup:Create enterprise")}</TabsTrigger>
+                  <TabsTrigger value="join">{i18next.t("signup:Join enterprise")}</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            ) : null}
+            {creatingOrganization ? (
+              <div className="space-y-2">
+                {renderLabel(i18next.t("signup:Enterprise name"), true, "organizationDisplayName")}
+                <Input
+                  id="organizationDisplayName"
+                  value={values.organizationDisplayName ?? ""}
+                  onChange={(e) => set("organizationDisplayName", e.target.value)}
+                  placeholder={i18next.t("signup:Please input the enterprise name!")}
+                />
+                {fieldError("organizationDisplayName")}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {renderLabel(i18next.t("application:Invitation code"), true, "invitationCode")}
+                <Input
+                  id="invitationCode"
+                  value={values.invitationCode ?? ""}
+                  disabled={invitation !== undefined && (searchParams.get("invitationCode") ?? "") !== ""}
+                  onChange={(e) => {
+                    set("invitationCode", e.target.value);
+                    setInvitation(undefined);
+                  }}
+                  onBlur={(e) => lookupInvitation(e.target.value)}
+                  placeholder={i18next.t("signup:Please input your invitation code!")}
+                />
+                {invitation?.owner ? (
+                  <p className="text-xs text-muted-foreground">{invitation.displayName || invitation.owner}</p>
+                ) : null}
+                {fieldError("invitationCode")}
+              </div>
+            )}
+          </div>
+        ) : null}
         {/* each item styles itself; a "Text N" item holds the HTML, not the CSS */}
         {signupItems.map((item: any) => (
           <CustomStyle key={`css-${item.name}`} css={item.customCss} />

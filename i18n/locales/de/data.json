@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Konnte den Benutzer nicht hinzufügen",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Init-Score konnte nicht abgerufen werden, Fehler: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "Die Anwendung erlaubt es nicht, sich für ein neues Konto anzumelden"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "Es konnte kein Benutzer erstellt werden, da die Benutzerinformationen ungültig sind: %s",
     "Failed to login in: %s": "Konnte nicht anmelden: %s",
     "Invalid token": "Ungültiges Token",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "Bezahlter Benutzer %s hat kein aktives oder ausstehendes Abonnement und die Anwendung: %s hat keine Standardpreisgestaltung",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Bitte melden Sie sich erneut an",
     "Requested scope exceeds original device authorization scope": "Der angeforderte Scope überschreitet den Scope der ursprünglichen Geräteautorisierung",
     "Signing in with a verification code or a magic link is not enabled for your account": "Die Anmeldung mit einem Bestätigungscode oder Magic Link ist für Ihr Konto nicht aktiviert",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "Das Konto für den Anbieter %s und Benutzernamen %s (%s) existiert nicht und es ist nicht erlaubt, ein neues Konto anzumelden. Bitte wenden Sie sich an Ihren IT-Support",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "Das Konto für den Anbieter %s und Benutzernamen %s (%s) ist bereits mit einem anderen Konto verknüpft: %s (%s)",
     "The application does not match the device authorization request": "Die Anwendung stimmt nicht mit der Geräteautorisierungsanfrage überein",
+    "the application for user %s is not found": "Die Anwendung für Benutzer %s wurde nicht gefunden",
     "The application: %s does not exist": "Die Anwendung: %s existiert nicht",
     "The application: %s has disabled users to signin": "Die Anwendung: %s hat die Anmeldung von Benutzern deaktiviert",
     "The group: %s does not exist": "Die Gruppe: %s existiert nicht",
-    "The login method: login with LDAP is not enabled for the application": "Die Anmeldemethode: Anmeldung mit LDAP ist für die Anwendung nicht aktiviert",
-    "The login method: login with SMS is not enabled for the application": "Die Anmeldemethode: Anmeldung per SMS ist für die Anwendung nicht aktiviert",
-    "The login method: login with WebAuthn is not enabled for the application": "Die Anmeldemethode: Anmeldung mit WebAuthn ist für die Anwendung nicht aktiviert",
     "The login method: login with email is not enabled for the application": "Die Anmeldemethode: Anmeldung per E-Mail ist für die Anwendung nicht aktiviert",
     "The login method: login with face is not enabled for the application": "Die Anmeldemethode: Anmeldung per Gesicht ist für die Anwendung nicht aktiviert",
+    "The login method: login with LDAP is not enabled for the application": "Die Anmeldemethode: Anmeldung mit LDAP ist für die Anwendung nicht aktiviert",
     "The login method: login with magic link is not enabled for the application": "Die Anmeldemethode: Anmeldung per Magic Link ist für die Anwendung nicht aktiviert",
     "The login method: login with password is not enabled for the application": "Die Anmeldeart \"Anmeldung mit Passwort\" ist für die Anwendung nicht aktiviert",
+    "The login method: login with SMS is not enabled for the application": "Die Anmeldemethode: Anmeldung per SMS ist für die Anwendung nicht aktiviert",
+    "The login method: login with WebAuthn is not enabled for the application": "Die Anmeldemethode: Anmeldung mit WebAuthn ist für die Anwendung nicht aktiviert",
     "The order: %s does not exist": "Die Bestellung: %s existiert nicht",
     "The organization: %s does not exist": "Die Organisation: %s existiert nicht",
     "The organization: %s has disabled users to signin": "Die Organisation: %s hat die Anmeldung von Benutzern deaktiviert",
+    "the organization: %s is not found": "Die Organisation: %s wurde nicht gefunden",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Der Passwortverschleierer der Organisation ist falsch konfiguriert. Bitte bitten Sie den Administrator, ihn in den Organisationseinstellungen zu korrigieren",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Das Passwort muss mit dem %s-Passwortverschleierer der Organisation verschlüsselt werden. Bitte melden Sie sich über die Anmeldeseite an oder verschlüsseln Sie das Passwort vor dem API-Aufruf",
     "The plan: %s does not exist": "Der Plan: %s existiert nicht",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Unbekannter Authentifizierungstyp (nicht Passwort oder Anbieter)",
     "User's tag: %s is not listed in the application's tags": "Benutzer-Tag: %s ist nicht in den Tags der Anwendung aufgeführt",
     "UserCode Expired": "Benutzercode abgelaufen",
-    "UserCode Invalid": "Benutzercode ungültig",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "Bezahlter Benutzer %s hat kein aktives oder ausstehendes Abonnement und die Anwendung: %s hat keine Standardpreisgestaltung",
-    "the application for user %s is not found": "Die Anwendung für Benutzer %s wurde nicht gefunden",
-    "the organization: %s is not found": "Die Organisation: %s wurde nicht gefunden"
+    "UserCode Invalid": "Benutzercode ungültig"
   },
   "cas": {
     "Service %s and %s do not match": "Service %s und %s stimmen nicht überein"

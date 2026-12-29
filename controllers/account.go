@@ -104,6 +104,58 @@ func (c *ApiController) Signup() {
 		return
 	}
 
+	createdOrganization := (*object.Organization)(nil)
+	userCreated := false
+	defer func() {
+		if createdOrganization != nil && !userCreated {
+			_, _ = object.DeleteOrganization(createdOrganization)
+		}
+	}()
+
+	if application.RequiresSignupOrganizationChoice() {
+		if authForm.CreateOrganization {
+			if !application.IsSelfSignupEnabled() {
+				c.ResponseError(c.T("account:The application does not allow creating an organization"))
+				return
+			}
+			if !allowSigninOrganizationLookup(util.GetClientIpFromRequest(c.Ctx.Request)) {
+				c.ResponseError(c.T("auth:Too many requests, please try again later"))
+				return
+			}
+
+			count, countErr := object.GetOrganizationCount("", "", "", "")
+			if countErr != nil {
+				c.ResponseError(countErr.Error())
+				return
+			}
+			if err = checkQuotaForOrganization(int(count)); err != nil {
+				c.ResponseError(err.Error())
+				return
+			}
+
+			createdOrganization, err = object.CreateSignupOrganization(authForm.OrganizationDisplayName, application, c.GetAcceptLanguage())
+			if err != nil {
+				c.ResponseError(err.Error())
+				return
+			}
+			authForm.Organization = createdOrganization.Name
+			authForm.InvitationCode = ""
+		} else if strings.TrimSpace(authForm.InvitationCode) != "" {
+			invitation, msg := object.FindSignupInvitation(application, authForm.InvitationCode, c.GetAcceptLanguage())
+			if msg != "" {
+				c.ResponseError(msg)
+				return
+			}
+			authForm.Organization = invitation.Owner
+		} else {
+			c.ResponseError(c.T("account:Please create an organization or enter an invitation code"))
+			return
+		}
+	} else if authForm.CreateOrganization {
+		c.ResponseError(c.T("account:The application does not allow creating an organization"))
+		return
+	}
+
 	if !application.EnableSignUp || !application.IsSignupAllowedFor(authForm.Organization) {
 		c.ResponseError(c.T("account:The application does not allow to sign up new account"))
 		return
@@ -167,20 +219,29 @@ func (c *ApiController) Signup() {
 		return
 	}
 
-	invitation, msg := object.CheckInvitationCode(application, organization, &authForm, c.GetAcceptLanguage())
-	if msg != "" {
-		c.ResponseError(msg)
-		return
+	var invitation *object.Invitation
+	msg = ""
+	if createdOrganization == nil {
+		invitation, msg = object.CheckInvitationCode(application, organization, &authForm, c.GetAcceptLanguage())
+		if msg != "" {
+			c.ResponseError(msg)
+			return
+		}
 	}
 	invitationName := ""
 	if invitation != nil {
 		invitationName = invitation.Name
 	}
 
+	codeOwner := organization.Name
+	if createdOrganization != nil {
+		codeOwner = application.Organization
+	}
+
 	userEmailVerified := false
 
 	if application.IsSignupFieldVisible("Email") && application.GetSignupFieldRule("Email") != "No verification" && authForm.Email != "" {
-		err = object.CheckVerifyCodeWithLimitAndIp(organization.Name, nil, clientIp, authForm.Email, authForm.EmailCode, c.GetAcceptLanguage())
+		err = object.CheckVerifyCodeWithLimitAndIp(codeOwner, nil, clientIp, authForm.Email, authForm.EmailCode, c.GetAcceptLanguage())
 		if err != nil {
 			c.ResponseError(err.Error())
 			return
@@ -194,7 +255,7 @@ func (c *ApiController) Signup() {
 	if application.IsSignupFieldVisible("Phone") && application.GetSignupFieldRule("Phone") != "No verification" && authForm.Phone != "" {
 		checkPhone, _ = util.GetE164Number(authForm.Phone, authForm.CountryCode)
 
-		err = object.CheckVerifyCodeWithLimitAndIp(organization.Name, nil, clientIp, checkPhone, authForm.PhoneCode, c.GetAcceptLanguage())
+		err = object.CheckVerifyCodeWithLimitAndIp(codeOwner, nil, clientIp, checkPhone, authForm.PhoneCode, c.GetAcceptLanguage())
 		if err != nil {
 			c.ResponseError(err.Error())
 			return
@@ -256,7 +317,7 @@ func (c *ApiController) Signup() {
 		IdCard:            authForm.IdCard,
 		Region:            authForm.Region,
 		Score:             initScore,
-		IsAdmin:           false,
+		IsAdmin:           createdOrganization != nil,
 		IsForbidden:       false,
 		IsDeleted:         false,
 		SignupApplication: application.Name,
@@ -314,6 +375,7 @@ func (c *ApiController) Signup() {
 		c.ResponseError(c.T("account:Failed to add user"), util.StructToJson(user))
 		return
 	}
+	userCreated = true
 	object.RunSignupFlows(user, application.Name, clientIp, c.Ctx.Request, object.FlowTriggerPostSignup)
 
 	err = object.AddUserToOriginalDatabase(user)

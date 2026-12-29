@@ -2727,9 +2727,20 @@ export function getForgetLink(application) {
   return application.forgetUrl;
 }
 
+/** Built-in product apps sign users up into a tenant organization, never into built-in itself. */
+export function applicationRequiresSignupOrganizationChoice(application) {
+  return !!application && application.organization === "built-in" && application.name !== "app-built-in";
+}
+
 /** The backend never signs anyone up into the built-in organization, whose members are global admins. */
 export function isSignupAllowed(application) {
-  return !!application?.enableSignUp && application.organization !== "built-in";
+  if (!application?.enableSignUp) {
+    return false;
+  }
+  if (application.organization !== "built-in") {
+    return true;
+  }
+  return applicationRequiresSignupOrganizationChoice(application) || !!application.isShared;
 }
 
 /** The OAuth params have to survive the hop, or the signup cannot hand back a code. */

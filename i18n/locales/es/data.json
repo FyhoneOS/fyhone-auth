@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "No se pudo agregar el usuario",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Error al obtener el puntaje de inicio, error: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "La aplicación no permite registrarse con una cuenta nueva"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "No se pudo crear el usuario, la información del usuario es inválida: %s",
     "Failed to login in: %s": "No se ha podido iniciar sesión en: %s",
     "Invalid token": "Token inválido",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "El usuario de pago %s no tiene una suscripción activa o pendiente y la aplicación %s no tiene precios predeterminados",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Inicie sesión de nuevo",
     "Requested scope exceeds original device authorization scope": "El alcance solicitado supera el alcance de la autorización de dispositivo original",
     "Signing in with a verification code or a magic link is not enabled for your account": "El inicio de sesión con un código de verificación o un enlace mágico no está habilitado para su cuenta",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "La cuenta para el proveedor: %s y el nombre de usuario: %s (%s) no existe y no se permite registrarse como una nueva cuenta, por favor contacte a su soporte de TI",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "La cuenta para proveedor: %s y nombre de usuario: %s (%s) ya está vinculada a otra cuenta: %s (%s)",
     "The application does not match the device authorization request": "La aplicación no coincide con la solicitud de autorización de dispositivo",
+    "the application for user %s is not found": "no se encontró la aplicación para el usuario %s",
     "The application: %s does not exist": "La aplicación: %s no existe",
     "The application: %s has disabled users to signin": "La aplicación: %s ha desactivado el inicio de sesión de usuarios",
     "The group: %s does not exist": "El grupo: %s no existe",
-    "The login method: login with LDAP is not enabled for the application": "El método de inicio de sesión: inicio de sesión con LDAP no está habilitado para la aplicación",
-    "The login method: login with SMS is not enabled for the application": "El método de inicio de sesión: inicio de sesión con SMS no está habilitado para la aplicación",
-    "The login method: login with WebAuthn is not enabled for the application": "El método de inicio de sesión: el inicio de sesión con WebAuthn no está habilitado para la aplicación",
     "The login method: login with email is not enabled for the application": "El método de inicio de sesión: inicio de sesión con correo electrónico no está habilitado para la aplicación",
     "The login method: login with face is not enabled for the application": "El método de inicio de sesión: inicio de sesión con reconocimiento facial no está habilitado para la aplicación",
+    "The login method: login with LDAP is not enabled for the application": "El método de inicio de sesión: inicio de sesión con LDAP no está habilitado para la aplicación",
     "The login method: login with magic link is not enabled for the application": "El método de inicio de sesión: inicio de sesión con enlace mágico no está habilitado para la aplicación",
     "The login method: login with password is not enabled for the application": "El método de inicio de sesión: inicio de sesión con contraseña no está habilitado para la aplicación",
+    "The login method: login with SMS is not enabled for the application": "El método de inicio de sesión: inicio de sesión con SMS no está habilitado para la aplicación",
+    "The login method: login with WebAuthn is not enabled for the application": "El método de inicio de sesión: el inicio de sesión con WebAuthn no está habilitado para la aplicación",
     "The order: %s does not exist": "El pedido: %s no existe",
     "The organization: %s does not exist": "La organización: %s no existe",
     "The organization: %s has disabled users to signin": "La organización: %s ha desactivado el inicio de sesión de usuarios",
+    "the organization: %s is not found": "no se encontró la organización: %s",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "El ofuscador de contraseñas de la organización está mal configurado, pida al administrador que lo corrija en la configuración de la organización",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "La contraseña debe cifrarse con el ofuscador de contraseñas %s de la organización. Inicie sesión desde la página de inicio de sesión o cifre la contraseña antes de llamar a la API",
     "The plan: %s does not exist": "El plan: %s no existe",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Tipo de autenticación desconocido (no es contraseña o proveedor)",
     "User's tag: %s is not listed in the application's tags": "La etiqueta del usuario: %s no está incluida en las etiquetas de la aplicación",
     "UserCode Expired": "Código de usuario expirado",
-    "UserCode Invalid": "Código de usuario inválido",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "El usuario de pago %s no tiene una suscripción activa o pendiente y la aplicación %s no tiene precios predeterminados",
-    "the application for user %s is not found": "no se encontró la aplicación para el usuario %s",
-    "the organization: %s is not found": "no se encontró la organización: %s"
+    "UserCode Invalid": "Código de usuario inválido"
   },
   "cas": {
     "Service %s and %s do not match": "Los servicios %s y %s no coinciden"

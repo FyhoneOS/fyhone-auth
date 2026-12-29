@@ -202,7 +202,7 @@ func (c *ApiController) GetMcpAccessToken() {
 		c.ResponseError(fmt.Sprintf(c.T("auth:The application: %s does not exist"), applicationName))
 		return
 	}
-	if organizationName != "" && !application.IsShared && application.Organization != organizationName {
+	if organizationName != "" && !application.AllowsUsersOfAnyOrganization() && application.Organization != organizationName {
 		c.ResponseError(fmt.Sprintf("the application: %s does not belong to the organization: %s", applicationName, organizationName))
 		return
 	}

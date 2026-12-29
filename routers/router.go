@@ -48,6 +48,7 @@ func InitAPI() {
 	web.Router("/api/signup", &controllers.ApiController{}, "POST:Signup")
 	web.Router("/api/login", &controllers.ApiController{}, "POST:Login")
 	web.Router("/api/get-app-login", &controllers.ApiController{}, "GET:GetApplicationLogin")
+	web.Router("/api/get-signin-organizations", &controllers.ApiController{}, "GET:GetSigninOrganizations")
 	web.Router("/api/login/cert", &eecontrollers.ApiController{}, "GET:LoginByCert")
 	web.Router("/api/cloud-signin", &eecontrollers.ApiController{}, "POST:CloudSignin")
 	web.Router("/api/get-cert-challenge", &eecontrollers.ApiController{}, "GET:GetCertChallenge")

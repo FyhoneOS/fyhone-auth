@@ -212,9 +212,14 @@ func (c *ApiController) SendVerificationCode() {
 		return
 	}
 
+	signinOrganization := application.Organization
+	if vform.Organization != "" {
+		signinOrganization = vform.Organization
+	}
+
 	// the codes and magic links of a shared application of a URL client_id go out with the organization's
 	// providers and sign-in methods, as its sign-in page showed them
-	application, err = object.GetSigninApplicationOfOrganization(application, application.Organization)
+	application, err = object.GetSigninApplicationOfOrganization(application, signinOrganization)
 	if err != nil {
 		c.ResponseError(err.Error())
 		return
@@ -236,7 +241,7 @@ func (c *ApiController) SendVerificationCode() {
 		}
 	}
 
-	organization, err := object.GetOrganization(util.GetId(application.Owner, application.Organization))
+	organization, err := object.GetOrganization(util.GetId("admin", signinOrganization))
 	if err != nil {
 		c.ResponseError(c.T(err.Error()))
 		return
@@ -251,7 +256,7 @@ func (c *ApiController) SendVerificationCode() {
 	// Try to resolve user for CAPTCHA rule checking
 	// checkUser != "", means method is ForgetVerification
 	if vform.CheckUser != "" {
-		owner := application.Organization
+		owner := signinOrganization
 		user, err = object.GetUser(util.GetId(owner, vform.CheckUser))
 		if err != nil {
 			c.ResponseError(err.Error())
@@ -357,7 +362,8 @@ func (c *ApiController) SendVerificationCode() {
 			return
 		}
 
-		if vform.Method == SignupVerification && object.HasUserByField(organization.Name, "email", strings.ToLower(vform.Dest)) {
+		skipSignupExists := vform.Method == SignupVerification && application.RequiresSignupOrganizationChoice() && organization.Name == application.Organization
+		if vform.Method == SignupVerification && !skipSignupExists && object.HasUserByField(organization.Name, "email", strings.ToLower(vform.Dest)) {
 			c.ResponseError(c.T("check:Email already exists"))
 			return
 		}
@@ -485,7 +491,8 @@ func (c *ApiController) SendVerificationCode() {
 	case object.VerifyTypePhone:
 		if vform.Method == SignupVerification {
 			phone, countryCode, _ := util.GetNormalizedPhone(vform.Dest, vform.CountryCode)
-			if object.HasUserByPhoneAndCountryCode(organization.Name, phone, countryCode) {
+			skipSignupExists := application.RequiresSignupOrganizationChoice() && organization.Name == application.Organization
+			if !skipSignupExists && object.HasUserByPhoneAndCountryCode(organization.Name, phone, countryCode) {
 				c.ResponseError(c.T("check:Phone already exists"))
 				return
 			}

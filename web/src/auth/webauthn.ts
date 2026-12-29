@@ -15,7 +15,7 @@ export function signInWithWebAuthn(
   const usernameParam = `&name=${encodeURIComponent(username)}`;
 
   return fetch(
-    `${Setting.ServerUrl}/api/webauthn/signin/begin?owner=${application.organization}${username ? usernameParam : ""}`,
+    `${Setting.ServerUrl}/api/webauthn/signin/begin?owner=${values?.organization || application.organization}${username ? usernameParam : ""}`,
     {method: "GET", credentials: "include"},
   )
     .then((res) => res.json())

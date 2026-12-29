@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "添加用户失败",
+    "Failed to create organization": "创建组织失败",
     "Get init score failed, error: %w": "初始化分数失败: %w",
+    "Organization display name cannot be blank": "组织显示名称不能为空",
+    "Organization display name is too long": "组织显示名称过长",
+    "Please create an organization or enter an invitation code": "请创建企业或输入邀请码",
+    "The application does not allow creating an organization": "该应用不允许创建组织",
     "The application does not allow to sign up new account": "该应用不允许注册新用户"
   },
   "application": {
@@ -28,7 +33,10 @@
     "Failed to create user, user information is invalid: %s": "创建用户失败，用户信息无效: %s",
     "Failed to login in: %s": "登录失败: %s",
     "Invalid token": "无效token",
+    "Please enter an account": "请输入账号",
+    "Please choose an organization to sign in": "请选择要登录的组织",
     "Please sign in again": "请重新登录",
+    "Too many requests, please try again later": "请求过于频繁，请稍后再试",
     "Requested scope exceeds original device authorization scope": "请求的 scope 超出了原设备授权的范围",
     "Signing in with a verification code or a magic link is not enabled for your account": "您的账号未开启验证码或魔法链接登录",
     "State expected: %s, but got: %s": "期望状态为: %s, 实际状态为: %s",

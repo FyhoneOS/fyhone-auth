@@ -213,8 +213,8 @@ func getUserByNationalPhone(organization string, phone string) (*User, error) {
 }
 
 // GetUserByFieldsForSharedApp looks up a user for a shared application login.
-// If the application is shared and the user is not found in the given organization,
-// it searches all organizations that have this app as their default application.
+// If the application serves every organization and the user is not found in the given organization,
+// it searches all organizations. A name that matches more than one organization is rejected.
 // For a non-shared application, it searches the external users and groups of the application.
 // Returns the User directly to avoid a redundant lookup in the caller.
 func GetUserByFieldsForSharedApp(application *Application, organization string, field string) (*User, error) {
@@ -222,30 +222,14 @@ func GetUserByFieldsForSharedApp(application *Application, organization string, 
 	if err != nil || user != nil || application == nil {
 		return user, err
 	}
-	if !application.IsShared {
+	if application.Name == CasdoorApplication && application.Organization == CasdoorOrganization {
+		return GetUniqueConsoleUserBySigninIdentifier(field)
+	}
+	if !application.AllowsUsersOfAnyOrganization() {
 		return getExternalUserByFields(application, field)
 	}
 
-	var orgs []*Organization
-	err = ormer.Engine.Where("default_application = ?", application.Name).Find(&orgs)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, org := range orgs {
-		if org.Name == organization {
-			continue
-		}
-		user, err = GetUserByFields(org.Name, field)
-		if err != nil {
-			return nil, err
-		}
-		if user != nil {
-			return user, nil
-		}
-	}
-
-	return nil, nil
+	return GetUniqueUserBySigninIdentifier(application, field)
 }
 
 // getExternalUserByFields looks up a user of another organization that the application lets sign in.

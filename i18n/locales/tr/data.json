@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Kullanıcı eklenemedi",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Başlangıç puanı alınamadı, hata: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "Uygulama yeni hesap kaydına izin vermiyor"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "Kullanıcı oluşturulamadı, kullanıcı bilgileri geçersiz: %s",
     "Failed to login in: %s": "Giriş yapılamadı: %s",
     "Invalid token": "Geçersiz token",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "Ücretli kullanıcı %s aktif veya bekleyen bir aboneliğe sahip değil ve uygulama: %s varsayılan fiyatlandırmaya sahip değil",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Lütfen yeniden oturum açın",
     "Requested scope exceeds original device authorization scope": "İstenen kapsam, özgün cihaz yetkilendirmesinin kapsamını aşıyor",
     "Signing in with a verification code or a magic link is not enabled for your account": "Hesabınız için doğrulama kodu veya sihirli bağlantı ile giriş etkin değil",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "Provider: %s ve kullanıcı adı: %s (%s) için hesap mevcut değil ve yeni hesap açılmasına izin verilmiyor, lütfen BT destek ile iletişime geçin",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "Provider: %s ve kullanıcı adı: %s (%s) zaten başka bir hesaba bağlı: %s (%s)",
     "The application does not match the device authorization request": "Uygulama, cihaz yetkilendirme isteğiyle eşleşmiyor",
+    "the application for user %s is not found": "%s kullanıcısı için uygulama bulunamadı",
     "The application: %s does not exist": "Uygulama: %s bulunamadı",
     "The application: %s has disabled users to signin": "Uygulama: %s kullanıcıların oturum açmasını devre dışı bıraktı",
     "The group: %s does not exist": "Grup: %s mevcut değil",
-    "The login method: login with LDAP is not enabled for the application": "Uygulama için LDAP ile giriş yöntemi etkin değil",
-    "The login method: login with SMS is not enabled for the application": "Uygulama için SMS ile giriş yöntemi etkin değil",
-    "The login method: login with WebAuthn is not enabled for the application": "Giriş yöntemi: WebAuthn ile giriş bu uygulama için etkin değil",
     "The login method: login with email is not enabled for the application": "Uygulama için e-posta ile giriş yöntemi etkin değil",
     "The login method: login with face is not enabled for the application": "Uygulama için yüz ile giriş yöntemi etkin değil",
+    "The login method: login with LDAP is not enabled for the application": "Uygulama için LDAP ile giriş yöntemi etkin değil",
     "The login method: login with magic link is not enabled for the application": "Oturum açma yöntemi: sihirli bağlantı ile oturum açma bu uygulama için etkin değil",
     "The login method: login with password is not enabled for the application": "Şifre ile giriş yöntemi bu uygulama için etkin değil",
+    "The login method: login with SMS is not enabled for the application": "Uygulama için SMS ile giriş yöntemi etkin değil",
+    "The login method: login with WebAuthn is not enabled for the application": "Giriş yöntemi: WebAuthn ile giriş bu uygulama için etkin değil",
     "The order: %s does not exist": "Sipariş: %s mevcut değil",
     "The organization: %s does not exist": "Organizasyon: %s mevcut değil",
     "The organization: %s has disabled users to signin": "Organizasyon: %s kullanıcıların oturum açmasını devre dışı bıraktı",
+    "the organization: %s is not found": "Organizasyon: %s bulunamadı",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Kuruluşun parola gizleyicisi yanlış yapılandırılmış, lütfen yöneticiden kuruluş ayarlarında düzeltmesini isteyin",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Parola, kuruluşun %s parola gizleyicisiyle şifrelenmelidir. Lütfen giriş sayfasından oturum açın veya API'yi çağırmadan önce parolayı şifreleyin",
     "The plan: %s does not exist": "Plan: %s mevcut değil",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Bilinmeyen kimlik doğrulama türü (şifre veya provider değil)",
     "User's tag: %s is not listed in the application's tags": "Kullanıcı etiketi: %s uygulamanın etiketlerinde listelenmiyor",
     "UserCode Expired": "Kullanıcı Kodu Süresi Doldu",
-    "UserCode Invalid": "Kullanıcı Kodu Geçersiz",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "Ücretli kullanıcı %s aktif veya bekleyen bir aboneliğe sahip değil ve uygulama: %s varsayılan fiyatlandırmaya sahip değil",
-    "the application for user %s is not found": "%s kullanıcısı için uygulama bulunamadı",
-    "the organization: %s is not found": "Organizasyon: %s bulunamadı"
+    "UserCode Invalid": "Kullanıcı Kodu Geçersiz"
   },
   "cas": {
     "Service %s and %s do not match": "Servis %s ve %s eşleşmiyor"

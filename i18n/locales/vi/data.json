@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Không thể thêm người dùng",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Lấy điểm khởi đầu thất bại, lỗi: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "Ứng dụng không cho phép đăng ký tài khoản mới"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "Không thể tạo người dùng, thông tin người dùng không hợp lệ: %s",
     "Failed to login in: %s": "Đăng nhập không thành công: %s",
     "Invalid token": "Mã thông báo không hợp lệ",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "người dùng trả phí %s không có đăng ký đang hoạt động hoặc đang chờ và ứng dụng: %s không có giá mặc định",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Vui lòng đăng nhập lại",
     "Requested scope exceeds original device authorization scope": "Phạm vi yêu cầu vượt quá phạm vi ủy quyền thiết bị ban đầu",
     "Signing in with a verification code or a magic link is not enabled for your account": "Đăng nhập bằng mã xác minh hoặc liên kết ma thuật chưa được bật cho tài khoản của bạn",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "Tài khoản cho nhà cung cấp: %s và tên người dùng: %s (%s) không tồn tại và không được phép đăng ký như một tài khoản mới, vui lòng liên hệ với bộ phận hỗ trợ công nghệ thông tin của bạn",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "Tài khoản cho nhà cung cấp: %s và tên người dùng: %s (%s) đã được liên kết với tài khoản khác: %s (%s)",
     "The application does not match the device authorization request": "Ứng dụng không khớp với yêu cầu ủy quyền thiết bị",
+    "the application for user %s is not found": "không tìm thấy ứng dụng cho người dùng %s",
     "The application: %s does not exist": "Ứng dụng: %s không tồn tại",
     "The application: %s has disabled users to signin": "Ứng dụng: %s đã vô hiệu hóa đăng nhập của người dùng",
     "The group: %s does not exist": "Nhóm: %s không tồn tại",
-    "The login method: login with LDAP is not enabled for the application": "Phương thức đăng nhập bằng LDAP chưa được bật cho ứng dụng",
-    "The login method: login with SMS is not enabled for the application": "Phương thức đăng nhập bằng SMS chưa được bật cho ứng dụng",
-    "The login method: login with WebAuthn is not enabled for the application": "Phương thức đăng nhập: đăng nhập bằng WebAuthn không được bật cho ứng dụng",
     "The login method: login with email is not enabled for the application": "Phương thức đăng nhập bằng email chưa được bật cho ứng dụng",
     "The login method: login with face is not enabled for the application": "Phương thức đăng nhập bằng khuôn mặt chưa được bật cho ứng dụng",
+    "The login method: login with LDAP is not enabled for the application": "Phương thức đăng nhập bằng LDAP chưa được bật cho ứng dụng",
     "The login method: login with magic link is not enabled for the application": "Phương thức đăng nhập: đăng nhập bằng liên kết ma thuật chưa được bật cho ứng dụng",
     "The login method: login with password is not enabled for the application": "Phương thức đăng nhập: đăng nhập bằng mật khẩu không được kích hoạt cho ứng dụng",
+    "The login method: login with SMS is not enabled for the application": "Phương thức đăng nhập bằng SMS chưa được bật cho ứng dụng",
+    "The login method: login with WebAuthn is not enabled for the application": "Phương thức đăng nhập: đăng nhập bằng WebAuthn không được bật cho ứng dụng",
     "The order: %s does not exist": "Đơn hàng: %s không tồn tại",
     "The organization: %s does not exist": "Tổ chức: %s không tồn tại",
     "The organization: %s has disabled users to signin": "Tổ chức: %s đã vô hiệu hóa đăng nhập của người dùng",
+    "the organization: %s is not found": "không tìm thấy tổ chức: %s",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Bộ làm rối mật khẩu của tổ chức bị cấu hình sai, vui lòng yêu cầu quản trị viên sửa trong phần cài đặt tổ chức",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Mật khẩu phải được mã hóa bằng bộ làm rối mật khẩu %s của tổ chức. Vui lòng đăng nhập từ trang đăng nhập hoặc mã hóa mật khẩu trước khi gọi API",
     "The plan: %s does not exist": "Kế hoạch: %s không tồn tại",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Loại xác thực không xác định (không phải mật khẩu hoặc nhà cung cấp)",
     "User's tag: %s is not listed in the application's tags": "Thẻ của người dùng: %s không nằm trong danh sách thẻ của ứng dụng",
     "UserCode Expired": "Mã người dùng đã hết hạn",
-    "UserCode Invalid": "Mã người dùng không hợp lệ",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "người dùng trả phí %s không có đăng ký đang hoạt động hoặc đang chờ và ứng dụng: %s không có giá mặc định",
-    "the application for user %s is not found": "không tìm thấy ứng dụng cho người dùng %s",
-    "the organization: %s is not found": "không tìm thấy tổ chức: %s"
+    "UserCode Invalid": "Mã người dùng không hợp lệ"
   },
   "cas": {
     "Service %s and %s do not match": "Dịch sang tiếng Việt: Dịch vụ %s và %s không khớp"

@@ -28,6 +28,8 @@ interface SendCodeInputProps {
   applicationId: string;
   /** username the code must belong to, used by the forget-password flow */
   checkUser?: string;
+  /** organization chosen after the account is identified */
+  organization?: string;
   disabled?: boolean;
   /** the application object, needed for the captcha rule and the resend timeout */
   application?: any;
@@ -48,6 +50,7 @@ interface UseSendCodeOptions {
   countryCode?: string;
   applicationId: string;
   checkUser?: string;
+  organization?: string;
   application?: any;
   captchaValue?: CaptchaValues;
   useInlineCaptcha?: boolean;
@@ -69,6 +72,7 @@ export function useSendCode({
   countryCode = "",
   applicationId,
   checkUser,
+  organization,
   application,
   captchaValue,
   useInlineCaptcha,
@@ -106,6 +110,8 @@ export function useSendCode({
       destType,
       applicationId,
       checkUser ?? "",
+      "",
+      organization || application?.organization || "",
     )
       .then((sent: boolean) => {
         // UserBackend.sendCode() already showed the success or the error message
@@ -156,7 +162,7 @@ export function useSendCode({
     }
     if (captchaRule === Setting.CaptchaRule.Dynamic || captchaRule === Setting.CaptchaRule.InternetOnly) {
       AuthBackend.getCaptchaStatus({
-        organization: application?.organization,
+        organization: organization || application?.organization,
         username: checkUser || dest,
         application: application?.name,
       })
@@ -199,6 +205,7 @@ export function SendCodeInput({
   countryCode = "",
   applicationId,
   checkUser,
+  organization,
   disabled,
   application,
   captchaValue,
@@ -215,6 +222,7 @@ export function SendCodeInput({
     countryCode,
     applicationId,
     checkUser,
+    organization,
     application,
     captchaValue,
     useInlineCaptcha,

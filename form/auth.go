@@ -38,6 +38,9 @@ type AuthForm struct {
 	Region         string `json:"region"`
 	InvitationCode string `json:"invitationCode"`
 
+	CreateOrganization      bool   `json:"createOrganization"`
+	OrganizationDisplayName string `json:"organizationDisplayName"`
+
 	Application  string `json:"application"`
 	ClientId     string `json:"clientId"`
 	Provider     string `json:"provider"`

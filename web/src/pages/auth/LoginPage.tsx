@@ -44,6 +44,7 @@ import * as AuthBackend from "@/backend/AuthBackend";
 import * as UserBackend from "@/backend/UserBackend";
 import * as OrganizationBackend from "@/backend/OrganizationBackend";
 import * as Setting from "@/lib/setting";
+import {clearOAuthSignupIntent} from "@/components/auth/OAuthOrganizationPanel";
 
 const FaceRecognitionCommonModal = React.lazy(() => import("@/components/common/FaceRecognitionCommonModal").then((m) => ({default: m.FaceRecognitionCommonModal})));
 const FaceRecognitionModal = React.lazy(() => import("@/components/common/FaceRecognitionModal").then((m) => ({default: m.FaceRecognitionModal})));
@@ -354,6 +355,8 @@ export default function LoginPage({type = "login", application: applicationProp,
     const query = new URLSearchParams(location.search);
     return query.get("username") || query.get("login_hint") || "";
   });
+  const [signinOrganizations, setSigninOrganizations] = React.useState<any[]>([]);
+  const [selectedSigninOrg, setSelectedSigninOrg] = React.useState<any>(null);
   const [countryCode, setCountryCode] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [code, setCode] = React.useState("");
@@ -387,6 +390,7 @@ export default function LoginPage({type = "login", application: applicationProp,
   const [captchaForMagicLink, setCaptchaForMagicLink] = React.useState(false);
 
   const owner = params.owner;
+  const lockedOrganization = owner || new URLSearchParams(location.search).get("organization") || "";
   const applicationName = params.applicationName ?? authConfig.appName;
   // OIDC prompt=none: sign in with the existing session or send the reason back, never show a page
   const promptNone = !preview && type === "code" &&
@@ -719,15 +723,69 @@ export default function LoginPage({type = "login", application: applicationProp,
   const loginAsCurrentAccount = () => {
     doLogin(applyRequestType({
       application: application.name,
-      organization: application.organization,
+      organization: account?.owner || selectedSigninOrg?.name || application.organization,
       language: Setting.getLanguage(),
     }));
+  };
+
+  const needsOrganizationDiscovery = !preview && !lockedOrganization;
+  const activeOrganization = selectedSigninOrg?.name || application?.organization;
+  const activeOrganizationObj = selectedSigninOrg || application?.organizationObj;
+  const organizationReady = !needsOrganizationDiscovery || !!selectedSigninOrg;
+
+  const applicationServesAnyOrganization = !!application && (
+    application.isShared || (application.organization === "built-in" && application.name !== "app-built-in")
+  );
+  const accountCanUseApplication = !!account && (
+    account.owner === application?.organization || applicationServesAnyOrganization
+  );
+
+  const lookupSigninOrganizations = () => {
+    const identifier = username.trim();
+    if (identifier === "") {
+      Setting.showMessage("error", i18next.t("forget:Please input your username!"));
+      return;
+    }
+
+    setLoading(true);
+    AuthBackend.getSigninOrganizations(application.name, identifier)
+      .then((res: any) => {
+        if (res.status !== "ok") {
+          Setting.showMessage("error", res.msg);
+          return;
+        }
+        const organizations = res.data ?? [];
+        if (organizations.length === 0) {
+          setSigninOrganizations([]);
+          setSelectedSigninOrg(null);
+          Setting.showMessage("error", i18next.t("login:No organization found for this account"));
+          return;
+        }
+        setSigninOrganizations(organizations);
+        if (organizations.length === 1) {
+          setSelectedSigninOrg(organizations[0]);
+          if (organizations[0].countryCodes?.[0]) {
+            setCountryCode(organizations[0].countryCodes[0]);
+          }
+        } else {
+          setSelectedSigninOrg(null);
+        }
+      })
+      .finally(() => setLoading(false));
+  };
+
+  const resetOrganizationDiscovery = () => {
+    setSigninOrganizations([]);
+    setSelectedSigninOrg(null);
+    setPassword("");
+    setCode("");
+    setCodeSentTo("");
   };
 
   const buildValues = () => {
     const values: Record<string, any> = {
       application: application.name,
-      organization: application.organization,
+      organization: activeOrganization,
       username,
       autoSignin,
       signinMethod: getSigninMethodName(loginMethod ?? "password"),
@@ -735,7 +793,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     };
 
     if (loginMethod === "password" || loginMethod === "ldap") {
-      const organization = application.organizationObj;
+      const organization = activeOrganizationObj;
       const [cipher, errorMessage] = Obfuscator.encryptByPasswordObfuscator(
         organization?.passwordObfuscatorType,
         organization?.passwordObfuscatorKey,
@@ -770,7 +828,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     // a placeholder set on the "Username" signin item says what the field takes, so the empty message follows it
     const usernamePlaceholder = ((application.signinItems ?? []) as any[]).find((item: any) => item.name === "Username")?.placeholder;
     if (isPhoneCodeMethod) {
-      if (countryCode === "" && !application.organizationObj?.countryCodes?.[0]) {
+      if (countryCode === "" && !activeOrganizationObj?.countryCodes?.[0]) {
         found.countryCode = i18next.t("signup:Please select your country code!");
       } else if (value === "") {
         found.username = usernamePlaceholder || i18next.t("signup:Please input your phone number!");
@@ -785,6 +843,10 @@ export default function LoginPage({type = "login", application: applicationProp,
       found.username = i18next.t("login:The input is not valid Email or phone number!");
     } else if ((loginMethod === "verificationCodeEmail" || loginMethod === "magicLink") && !Setting.isValidEmail(value)) {
       found.username = i18next.t("login:The input is not valid Email!");
+    }
+
+    if (needsOrganizationDiscovery && !organizationReady) {
+      return found;
     }
 
     if ((loginMethod === "password" || loginMethod === "ldap") && password === "") {
@@ -859,6 +921,7 @@ export default function LoginPage({type = "login", application: applicationProp,
       Setting.getApplicationName(application),
       "",
       location.pathname + location.search,
+      activeOrganization,
     )
       .then((sent: boolean) => {
         if (sent) {
@@ -910,7 +973,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     }
     if (captchaRule === Setting.CaptchaRule.Dynamic || captchaRule === Setting.CaptchaRule.InternetOnly) {
       AuthBackend.getCaptchaStatus({
-        organization: application.organization,
+        organization: activeOrganization,
         username: username.trim(),
         application: application.name,
       })
@@ -1050,6 +1113,17 @@ export default function LoginPage({type = "login", application: applicationProp,
     if (!checkAgreement()) {
       return;
     }
+    if (needsOrganizationDiscovery && !selectedSigninOrg) {
+      if (loginMethod === "webAuthn" && username.trim() === "") {
+        // discoverable WebAuthn does not need an organization up front
+      } else if (signinOrganizations.length > 1) {
+        Setting.showMessage("error", i18next.t("login:Please select an organization"));
+        return;
+      } else {
+        lookupSigninOrganizations();
+        return;
+      }
+    }
     if (isCodeMethod && codeSentTo === "") {
       codeSender.request();
       return;
@@ -1072,7 +1146,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     if (loginMethod === "faceId") {
       // the backend checks the user exists and picks the provider before the camera opens
       setLoading(true);
-      fetch(`${Setting.ServerUrl}/api/faceid-signin-begin?owner=${application.organization}&name=${encodeURIComponent(username)}`, {
+      fetch(`${Setting.ServerUrl}/api/faceid-signin-begin?owner=${activeOrganization}&name=${encodeURIComponent(username)}`, {
         method: "GET",
         credentials: "include",
         headers: {"Accept-Language": Setting.getAcceptLanguage()},
@@ -1151,7 +1225,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     setMagicLinkVerifying(true);
     doLogin(applyRequestType({
       application: application.name,
-      organization: application.organization,
+      organization: activeOrganization,
       signinMethod: "Magic link",
       code: token,
       autoSignin: true,
@@ -1188,7 +1262,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     }
     doLogin(applyRequestType({
       application: application.name,
-      organization: application.organization,
+      organization: activeOrganization,
       signinMethod: "Certificate",
       code: token,
       autoSignin: true,
@@ -1228,7 +1302,7 @@ export default function LoginPage({type = "login", application: applicationProp,
       sendSilentSigninData("user-not-logged-in");
       return;
     }
-    if (!application || account.owner !== application.organization || autoSignedIn.current) {
+    if (!application || !accountCanUseApplication || autoSignedIn.current) {
       return;
     }
 
@@ -1264,14 +1338,14 @@ export default function LoginPage({type = "login", application: applicationProp,
       return;
     }
     promptNoneHandled.current = true;
-    if (account === null || account.owner !== application.organization) {
+    if (account === null || !accountCanUseApplication) {
       redirectWithOAuthError("login_required");
       return;
     }
 
     const values = applyRequestType({
       application: application.name,
-      organization: application.organization,
+      organization: account.owner,
       language: Setting.getLanguage(),
     });
     const oAuthParams = Util.getOAuthGetParameters();
@@ -1325,6 +1399,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     dest: codeDest,
     countryCode: loginMethod === "verificationCodePhone" ? countryCode : "",
     applicationId: application ? Setting.getApplicationName(application) : "",
+    organization: activeOrganization,
     application: application ?? undefined,
     useInlineCaptcha: application ? Setting.isInlineCaptchaEnabled(application) : false,
     captchaValue: captchaValues,
@@ -1446,7 +1521,7 @@ export default function LoginPage({type = "login", application: applicationProp,
       }
       doLogin(applyRequestType({
         application: application.name,
-        organization: application.organization,
+        organization: activeOrganization,
         signinMethod: "Magic link",
         username: username.trim(),
         code: magicLinkCode,
@@ -1595,7 +1670,7 @@ export default function LoginPage({type = "login", application: applicationProp,
 
   // Already signed in to this organization: offer the one-click path before the
   // form, which is how an OAuth or device request gets approved.
-  const showSignedInBox = !promptLogin && !!account && account.owner === application.organization;
+  const showSignedInBox = !promptLogin && !!account && accountCanUseApplication;
   const accountNameIsGenerated = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(account?.name ?? "");
   const accountTitle: string = account?.displayName || (accountNameIsGenerated ? account?.email || account?.phone : "") || account?.name || "";
   const accountSubtitle: string = [account?.email, account?.phone, accountNameIsGenerated ? "" : account?.name]
@@ -1678,7 +1753,7 @@ export default function LoginPage({type = "login", application: applicationProp,
             onSignin={() =>
               doLogin(applyRequestType({
                 application: application.name,
-                organization: application.organization,
+                organization: activeOrganization,
                 signinMethod: "Trusted device",
                 autoSignin: true,
                 language: Setting.getLanguage(),
@@ -1743,7 +1818,7 @@ export default function LoginPage({type = "login", application: applicationProp,
                   className="px-2"
                   value={countryCode}
                   onChange={setCountryCode}
-                  countryCodes={application.organizationObj?.countryCodes}
+                  countryCodes={activeOrganizationObj?.countryCodes}
                 />
               </div>
               <Input
@@ -1756,6 +1831,9 @@ export default function LoginPage({type = "login", application: applicationProp,
                 onChange={(e) => {
                   setUsername(e.target.value);
                   clearError("username");
+                  if (needsOrganizationDiscovery) {
+                    resetOrganizationDiscovery();
+                  }
                 }}
               />
             </div>
@@ -1779,6 +1857,9 @@ export default function LoginPage({type = "login", application: applicationProp,
             onChange={(e) => {
               setUsername(e.target.value);
               clearError("username");
+              if (needsOrganizationDiscovery) {
+                resetOrganizationDiscovery();
+              }
             }}
           />
           {fieldError("username")}
@@ -1791,6 +1872,9 @@ export default function LoginPage({type = "login", application: applicationProp,
       return renderCodeInput(item);
     case "Password":
       if (isPanelMethod || loginMethod === "webAuthn" || loginMethod === "faceId" || loginMethod === "magicLink") {
+        return null;
+      }
+      if (needsOrganizationDiscovery && !organizationReady) {
         return null;
       }
       if (isCodeMethod) {
@@ -1814,7 +1898,7 @@ export default function LoginPage({type = "login", application: applicationProp,
         </div>
       );
     case "Forgot password?":
-      if (loginMethod === "magicLink" || (isCodeMethod && codeSentTo === "")) {
+      if (loginMethod === "magicLink" || (isCodeMethod && codeSentTo === "") || (needsOrganizationDiscovery && !organizationReady)) {
         return null;
       }
       // the item's default CSS pins this row at 320px, wider than some panels
@@ -1858,17 +1942,19 @@ export default function LoginPage({type = "login", application: applicationProp,
       return (
         <div key={key} className="login-button-box space-y-3">
           <Button type="submit" className="login-button w-full" loading={loading || (isCodeMethod && codeSender.sending)}>
-            {isCodeMethod && codeSentTo === ""
-              ? i18next.t("code:Get Code")
-              : loginMethod === "webAuthn"
-                ? i18next.t("login:Sign in with WebAuthn")
-                : loginMethod === "faceId"
-                  ? i18next.t("login:Sign in with Face ID")
-                  : loginMethod === "magicLink"
-                    ? i18next.t("login:Send sign-in link")
-                    : type === "device"
-                      ? i18next.t("login:Approve and sign in")
-                      : item.label || i18next.t("login:Sign In")}
+            {needsOrganizationDiscovery && !organizationReady
+              ? i18next.t("login:Continue")
+              : isCodeMethod && codeSentTo === ""
+                ? i18next.t("code:Get Code")
+                : loginMethod === "webAuthn"
+                  ? i18next.t("login:Sign in with WebAuthn")
+                  : loginMethod === "faceId"
+                    ? i18next.t("login:Sign in with Face ID")
+                    : loginMethod === "magicLink"
+                      ? i18next.t("login:Send sign-in link")
+                      : type === "device"
+                        ? i18next.t("login:Approve and sign in")
+                        : item.label || i18next.t("login:Sign In")}
           </Button>
           {type === "device" ? (
             <Button type="button" variant="outline" className="w-full" onClick={cancelDeviceLogin}>
@@ -1906,7 +1992,10 @@ export default function LoginPage({type = "login", application: applicationProp,
             application={application}
             method="signin"
             rule={Setting.getProvidersRule(application, item)}
-            onBeforeClick={checkAgreement}
+            onBeforeClick={() => {
+              clearOAuthSignupIntent();
+              return checkAgreement();
+            }}
             onProvider={(providerItem) => {
               if (providerItem.provider?.name !== wechatCornerItem?.provider?.name) {
                 return false;
@@ -1977,6 +2066,41 @@ export default function LoginPage({type = "login", application: applicationProp,
 
         {showForm ? (
           <form className="space-y-4" onSubmit={submit}>
+            {needsOrganizationDiscovery && signinOrganizations.length > 1 && !selectedSigninOrg ? (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">{i18next.t("login:Choose an organization to sign in")}</p>
+                <div className="space-y-2">
+                  {signinOrganizations.map((organization: any) => (
+                    <Button
+                      key={organization.name}
+                      type="button"
+                      variant="outline"
+                      className="h-12 w-full justify-start gap-3"
+                      onClick={() => {
+                        setSelectedSigninOrg(organization);
+                        if (organization.countryCodes?.[0]) {
+                          setCountryCode(organization.countryCodes[0]);
+                        }
+                      }}
+                    >
+                      {organization.logo ? <img src={organization.logo} alt="" className="h-6 w-6 rounded object-contain" /> : null}
+                      <span className="truncate">{organization.displayName || organization.name}</span>
+                    </Button>
+                  ))}
+                </div>
+                <Button type="button" variant="link" className="h-auto p-0" onClick={resetOrganizationDiscovery}>
+                  {i18next.t("login:Change account")}
+                </Button>
+              </div>
+            ) : null}
+            {needsOrganizationDiscovery && selectedSigninOrg ? (
+              <div className="flex items-center justify-between rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                <span className="truncate">{selectedSigninOrg.displayName || selectedSigninOrg.name}</span>
+                <Button type="button" variant="link" className="h-auto p-0" onClick={resetOrganizationDiscovery}>
+                  {i18next.t("login:Change account")}
+                </Button>
+              </div>
+            ) : null}
             {signinItems.map(renderSigninItem)}
             {isCodeMethod ? codeSender.captchaModal : null}
           </form>

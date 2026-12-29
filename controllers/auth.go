@@ -27,6 +27,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/casdoor/casdoor/conf"
@@ -544,6 +545,46 @@ func (c *ApiController) HandleLoggedIn(application *object.Application, user *ob
 	return resp
 }
 
+// GetSigninOrganizations ...
+// @Title GetSigninOrganizations
+// @Tag Login API
+// @Description get the organizations of an account for identifier-first sign-in
+// @Param   application    query    string  true        "application name"
+// @Param   username    query    string  true        "username, email or phone"
+// @Success 200 {object} controllers.Response The Response object
+// @router /get-signin-organizations [get]
+func (c *ApiController) GetSigninOrganizations() {
+	applicationName := c.Ctx.Input.Query("application")
+	username := strings.TrimSpace(c.Ctx.Input.Query("username"))
+	if applicationName == "" || username == "" {
+		c.ResponseError(c.T("auth:Please enter an account"))
+		return
+	}
+
+	if !allowSigninOrganizationLookup(util.GetClientIpFromRequest(c.Ctx.Request)) {
+		c.ResponseError(c.T("auth:Too many requests, please try again later"))
+		return
+	}
+
+	application, err := object.GetApplication(util.GetId("admin", applicationName))
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+	if application == nil {
+		c.ResponseError(fmt.Sprintf(c.T("auth:The application: %s does not exist"), applicationName))
+		return
+	}
+
+	organizations, err := object.GetSigninOrganizations(application, username)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	c.ResponseOk(organizations)
+}
+
 // GetApplicationLogin ...
 // @Title GetApplicationLogin
 // @Tag Login API
@@ -998,6 +1039,11 @@ func (c *ApiController) Login() {
 		authForm.Organization = c.Ctx.Input.Query("organization")
 	}
 
+	if authForm.Method == oauthCompleteMethod {
+		c.completeOAuthSignin(&authForm)
+		return
+	}
+
 	verificationType := ""
 	// the sign-in method whose "Skip MFA" applies, a password sign-in always takes the MFA challenge
 	mfaSigninMethod := ""
@@ -1052,6 +1098,7 @@ func (c *ApiController) Login() {
 				c.ResponseError(fmt.Sprintf(c.T("general:The user: %s doesn't exist"), util.GetId(authForm.Organization, authForm.Username)))
 				return
 			}
+			authForm.Organization = user.Owner
 
 			if !application.IsFaceIdEnabled() {
 				c.ResponseError(c.T("auth:The login method: login with face is not enabled for the application"))
@@ -1095,6 +1142,7 @@ func (c *ApiController) Login() {
 				c.answerCodeSigninSignup(application, &authForm)
 				return
 			}
+			authForm.Organization = user.Owner
 
 			if !application.IsCodeSigninAllowedForUser(user) {
 				c.ResponseError(c.T("auth:Signing in with a verification code or a magic link is not enabled for your account"))
@@ -1231,11 +1279,19 @@ func (c *ApiController) Login() {
 
 			password := authForm.Password
 
-			if application.OrganizationObj != nil {
-				password, err = util.GetUnobfuscatedPassword(application.OrganizationObj.PasswordObfuscatorType, application.OrganizationObj.PasswordObfuscatorKey, authForm.Password)
+			obfuscatorOrg := application.OrganizationObj
+			if authForm.Organization != "" && (obfuscatorOrg == nil || obfuscatorOrg.Name != authForm.Organization) {
+				obfuscatorOrg, err = object.GetOrganization(util.GetId("admin", authForm.Organization))
+				if err != nil {
+					c.ResponseError(err.Error())
+					return
+				}
+			}
+			if obfuscatorOrg != nil {
+				password, err = util.GetUnobfuscatedPassword(obfuscatorOrg.PasswordObfuscatorType, obfuscatorOrg.PasswordObfuscatorKey, authForm.Password)
 				if err != nil {
 					if errors.Is(err, util.ErrInvalidPasswordCipher) {
-						c.ResponseError(fmt.Sprintf(c.T("auth:The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API"), application.OrganizationObj.PasswordObfuscatorType))
+						c.ResponseError(fmt.Sprintf(c.T("auth:The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API"), obfuscatorOrg.PasswordObfuscatorType))
 					} else {
 						c.ResponseError(c.T("auth:The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings"))
 					}
@@ -1251,7 +1307,7 @@ func (c *ApiController) Login() {
 				isPasswordWithLdapEnabled = false
 			}
 
-			if application.IsShared || len(application.ExternalUsers) > 0 || len(application.ExternalGroups) > 0 {
+			if application.AllowsUsersOfAnyOrganization() || (application.Name == object.CasdoorApplication && application.Organization == object.CasdoorOrganization) || len(application.ExternalUsers) > 0 || len(application.ExternalGroups) > 0 {
 				var resolvedUser *object.User
 				resolvedUser, err = object.GetUserByFieldsForSharedApp(application, authForm.Organization, lookupUsername)
 				if err != nil {
@@ -1486,23 +1542,36 @@ func (c *ApiController) Login() {
 		}
 
 		if authForm.Method == "signup" || authForm.Method == "signin" {
-			user := &object.User{}
-			if provider.Category == "SAML" && !object.IsFlexibleCustomProvider(provider.Type) {
-				// The userInfo.Id is the NameID in SAML response, it could be name / email / phone
-				user, err = object.GetUserByFields(application.Organization, userInfo.Id)
-				if err != nil {
-					c.ResponseError(err.Error())
-					return
-				}
-			} else if provider.Category == "OAuth" || object.IsFlexibleCustomProvider(provider.Type) {
-				user, err = getUserByProvider(application.Organization, provider, userInfo.Id, userInfo.Extra)
-				if err != nil {
-					c.ResponseError(err.Error())
-					return
-				}
+			lookupOrganization := authForm.Organization
+			if lookupOrganization == "" {
+				lookupOrganization = application.Organization
+			}
+			users, resolveErr := c.resolveProviderSigninUsers(application, lookupOrganization, provider, providerItem, userInfo)
+			if resolveErr != nil {
+				c.ResponseError(resolveErr.Error())
+				return
+			}
+			if len(users) > 1 {
+				c.answerOAuthOrganizationChoice(application, provider, &authForm, userInfo, token, users, false)
+				return
+			}
+
+			var user *object.User
+			if len(users) == 1 {
+				user = users[0]
 			}
 
 			if user != nil && !user.IsDeleted {
+				organization, err = object.GetOrganization(util.GetId("admin", user.Owner))
+				if err != nil {
+					c.ResponseError(err.Error())
+					return
+				}
+				if organization == nil {
+					c.ResponseError(fmt.Sprintf(c.T("auth:The organization: %s does not exist"), user.Owner))
+					return
+				}
+				authForm.Organization = user.Owner
 				// Sign in via OAuth (want to sign up but already have account)
 				// sync info from 3rd-party if possible
 				_, err = object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
@@ -1528,13 +1597,38 @@ func (c *ApiController) Login() {
 				c.Ctx.Input.SetParam("recordUserId", user.GetId())
 			} else if provider.Category == "OAuth" || provider.Category == "SAML" {
 				// Sign up via OAuth
-				user, err = getExistUserByBindingRule(providerItem, provider, application, userInfo)
-				if err != nil {
-					c.ResponseError(err.Error())
-					return
-				}
-
 				if user == nil {
+					if application.RequiresSignupOrganizationChoice() {
+						if !application.EnableSignUp {
+							c.ResponseError(fmt.Sprintf(c.T("auth:The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support"), provider.Type, userInfo.Username, userInfo.DisplayName))
+							return
+						}
+						if !providerItem.CanSignUp {
+							c.ResponseError(fmt.Sprintf(c.T("auth:The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account via %s, please use another way to sign up"), provider.Type, userInfo.Username, userInfo.DisplayName, provider.Type))
+							return
+						}
+						if !authForm.CreateOrganization && strings.TrimSpace(authForm.InvitationCode) == "" {
+							c.answerOAuthOrganizationChoice(application, provider, &authForm, userInfo, token, nil, true)
+							return
+						}
+
+						signupOrganization, invitation, createdOrganization, resolveErr := c.resolveSignupOrganization(application, &authForm)
+						if resolveErr != nil {
+							c.ResponseError(resolveErr.Error())
+							return
+						}
+						createdUser, createErr := c.createOAuthSignupUser(application, signupOrganization, provider, providerItem, userInfo, &authForm, invitation, createdOrganization)
+						if createErr != nil {
+							if createdOrganization != nil {
+								_, _ = object.DeleteOrganization(createdOrganization)
+							}
+							c.ResponseError(createErr.Error())
+							return
+						}
+						c.finishProviderSignin(application, signupOrganization, createdUser, provider, userInfo, token, &authForm, true)
+						return
+					}
+
 					if !application.EnableSignUp || !application.IsSignupAllowedFor(application.Organization) {
 						c.ResponseError(fmt.Sprintf(c.T("auth:The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support"), provider.Type, userInfo.Username, userInfo.DisplayName))
 						return
@@ -2504,4 +2598,35 @@ func (c *ApiController) limitSessionToClient(application *object.Application, us
 
 	c.SetSession("scope", scope)
 	c.SetSession("aud", application.ClientId)
+}
+
+type signinOrganizationLookupWindow struct {
+	count     int
+	windowEnd time.Time
+}
+
+var signinOrganizationLookups = struct {
+	sync.Mutex
+	items map[string]*signinOrganizationLookupWindow
+}{items: map[string]*signinOrganizationLookupWindow{}}
+
+func allowSigninOrganizationLookup(clientIp string) bool {
+	if clientIp == "" {
+		clientIp = "unknown"
+	}
+
+	now := time.Now()
+	signinOrganizationLookups.Lock()
+	defer signinOrganizationLookups.Unlock()
+
+	window, ok := signinOrganizationLookups.items[clientIp]
+	if !ok || now.After(window.windowEnd) {
+		signinOrganizationLookups.items[clientIp] = &signinOrganizationLookupWindow{count: 1, windowEnd: now.Add(time.Minute)}
+		return true
+	}
+	if window.count >= 30 {
+		return false
+	}
+	window.count++
+	return true
 }

@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Nie udało się dodać użytkownika",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Pobranie początkowego wyniku nie powiodło się, błąd: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "Aplikacja nie pozwala na rejestrację nowego konta"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "Nie udało się utworzyć użytkownika, dane użytkownika są nieprawidłowe: %s",
     "Failed to login in: %s": "Logowanie nie powiodło się: %s",
     "Invalid token": "Nieprawidłowy token",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "płatny użytkownik %s nie ma aktywnej lub oczekującej subskrypcji, a aplikacja: %s nie ma domyślnego cennika",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Zaloguj się ponownie",
     "Requested scope exceeds original device authorization scope": "Żądany zakres przekracza zakres pierwotnej autoryzacji urządzenia",
     "Signing in with a verification code or a magic link is not enabled for your account": "Logowanie kodem weryfikacyjnym lub magicznym linkiem nie jest włączone dla Twojego konta",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "Konto dla dostawcy: %s i nazwy użytkownika: %s (%s) nie istnieje i nie można się zarejestrować jako nowe konto, skontaktuj się z pomocą IT",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "Konto dla dostawcy: %s i nazwy użytkownika: %s (%s) jest już powiązane z innym kontem: %s (%s)",
     "The application does not match the device authorization request": "Aplikacja nie odpowiada żądaniu autoryzacji urządzenia",
+    "the application for user %s is not found": "aplikacja dla użytkownika %s nie została znaleziona",
     "The application: %s does not exist": "Aplikacja: %s nie istnieje",
     "The application: %s has disabled users to signin": "Aplikacja: %s wyłączyła logowanie użytkowników",
     "The group: %s does not exist": "Grupa: %s nie istnieje",
-    "The login method: login with LDAP is not enabled for the application": "Metoda logowania: logowanie przez LDAP nie jest włączone dla aplikacji",
-    "The login method: login with SMS is not enabled for the application": "Metoda logowania: logowanie przez SMS nie jest włączona dla aplikacji",
-    "The login method: login with WebAuthn is not enabled for the application": "Metoda logowania: logowanie za pomocą WebAuthn nie jest włączone dla aplikacji",
     "The login method: login with email is not enabled for the application": "Metoda logowania: logowanie przez email nie jest włączona dla aplikacji",
     "The login method: login with face is not enabled for the application": "Metoda logowania: logowanie przez twarz nie jest włączona dla aplikacji",
+    "The login method: login with LDAP is not enabled for the application": "Metoda logowania: logowanie przez LDAP nie jest włączone dla aplikacji",
     "The login method: login with magic link is not enabled for the application": "Metoda logowania: logowanie za pomocą magicznego linku nie jest włączona dla tej aplikacji",
     "The login method: login with password is not enabled for the application": "Metoda logowania: logowanie przez hasło nie jest włączone dla aplikacji",
+    "The login method: login with SMS is not enabled for the application": "Metoda logowania: logowanie przez SMS nie jest włączona dla aplikacji",
+    "The login method: login with WebAuthn is not enabled for the application": "Metoda logowania: logowanie za pomocą WebAuthn nie jest włączone dla aplikacji",
     "The order: %s does not exist": "Zamówienie: %s nie istnieje",
     "The organization: %s does not exist": "Organizacja: %s nie istnieje",
     "The organization: %s has disabled users to signin": "Organizacja: %s wyłączyła logowanie użytkowników",
+    "the organization: %s is not found": "organizacja: %s nie została znaleziona",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Obfuskator haseł organizacji jest źle skonfigurowany, poproś administratora o poprawienie go w ustawieniach organizacji",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Hasło musi być zaszyfrowane obfuskatorem haseł %s organizacji. Zaloguj się przez stronę logowania lub zaszyfruj hasło przed wywołaniem API",
     "The plan: %s does not exist": "Plan: %s nie istnieje",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Nieznany typ uwierzytelnienia (nie hasło ani dostawca)",
     "User's tag: %s is not listed in the application's tags": "Tag użytkownika: %s nie znajduje się na liście tagów aplikacji",
     "UserCode Expired": "Kod użytkownika wygasł",
-    "UserCode Invalid": "Nieprawidłowy kod użytkownika",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "płatny użytkownik %s nie ma aktywnej lub oczekującej subskrypcji, a aplikacja: %s nie ma domyślnego cennika",
-    "the application for user %s is not found": "aplikacja dla użytkownika %s nie została znaleziona",
-    "the organization: %s is not found": "organizacja: %s nie została znaleziona"
+    "UserCode Invalid": "Nieprawidłowy kod użytkownika"
   },
   "cas": {
     "Service %s and %s do not match": "Usługa %s i %s nie pasują do siebie"

@@ -732,6 +732,31 @@ func GetWechatMiniProgramToken(application *Application, code string, phoneCode 
 			return nil, nil, err
 		}
 	}
+	if user == nil && application.RequiresCrossOrganizationProviderSignin() {
+		users, wechatErr := GetUsersByWechatIdGlobal(openId, unionId)
+		if wechatErr != nil {
+			return nil, nil, wechatErr
+		}
+		filtered := []*User{}
+		for _, candidate := range users {
+			allowed, allowErr := IsUserOfApplication(candidate, application)
+			if allowErr != nil {
+				return nil, nil, allowErr
+			}
+			if allowed && candidate != nil && !candidate.IsDeleted {
+				filtered = append(filtered, candidate)
+			}
+		}
+		if len(filtered) > 1 {
+			return nil, &TokenError{
+				Error:            InvalidGrant,
+				ErrorDescription: "the account exists in more than one organization",
+			}, nil
+		}
+		if len(filtered) == 1 {
+			user = filtered[0]
+		}
+	}
 
 	phone, countryCode := "", ""
 	if user == nil && phoneCode != "" {
@@ -747,6 +772,31 @@ func GetWechatMiniProgramToken(application *Application, code string, phoneCode 
 		user, err = getUserByWechatMiniProgramPhone(application.Organization, e164Phone, phone)
 		if err != nil {
 			return nil, nil, err
+		}
+		if user == nil && application.RequiresCrossOrganizationProviderSignin() {
+			phoneUsers, phoneErr := findUsersByFieldGlobal("phone", phone)
+			if phoneErr != nil {
+				return nil, nil, phoneErr
+			}
+			filtered := []*User{}
+			for _, candidate := range phoneUsers {
+				allowed, allowErr := IsUserOfApplication(candidate, application)
+				if allowErr != nil {
+					return nil, nil, allowErr
+				}
+				if allowed && candidate != nil && !candidate.IsDeleted {
+					filtered = append(filtered, candidate)
+				}
+			}
+			if len(filtered) > 1 {
+				return nil, &TokenError{
+					Error:            InvalidGrant,
+					ErrorDescription: "the account exists in more than one organization",
+				}, nil
+			}
+			if len(filtered) == 1 {
+				user = filtered[0]
+			}
 		}
 		if user != nil {
 			if tokenError := getInactiveUserTokenError(user); tokenError != nil {
@@ -951,11 +1001,17 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 				ErrorDescription: fmt.Sprintf("the requested audience is not a known application: %s", audience),
 			}, nil
 		}
-		if user.Owner != targetApplication.Organization && !targetApplication.IsShared {
-			return nil, &TokenError{
-				Error:            InvalidTarget,
-				ErrorDescription: fmt.Sprintf("the requested audience: %s does not serve the organization of the user: %s", audience, user.GetId()),
-			}, nil
+		if user.Owner != targetApplication.Organization && !targetApplication.AllowsUsersOfAnyOrganization() {
+			allowed, allowErr := IsUserOfApplication(user, targetApplication)
+			if allowErr != nil {
+				return nil, nil, allowErr
+			}
+			if !allowed {
+				return nil, &TokenError{
+					Error:            InvalidTarget,
+					ErrorDescription: fmt.Sprintf("the requested audience: %s does not serve the organization of the user: %s", audience, user.GetId()),
+				}, nil
+			}
 		}
 		targetAudience = targetApplication.ClientId
 	}
@@ -1149,7 +1205,14 @@ func getSubjectTokenUser(application *Application, subjectToken string, subjectT
 	}
 
 	// the same as signing in: only a shared application serves the users of other organizations
-	if user.Owner != application.Organization && !application.IsShared {
+	if user.Owner != application.Organization && !application.AllowsUsersOfAnyOrganization() {
+		allowed, allowErr := IsUserOfApplication(user, application)
+		if allowErr != nil {
+			return nil, "", nil, allowErr
+		}
+		if allowed {
+			return user, subjectScope, nil, nil
+		}
 		return nil, "", &TokenError{
 			Error:            InvalidGrant,
 			ErrorDescription: fmt.Sprintf("user from subject_token: %s does not belong to the organization of the application: %s", user.GetId(), application.Organization),
@@ -1230,7 +1293,7 @@ func getFederatedTokenExchangeToken(application *Application, credential *Federa
 				ErrorDescription: fmt.Sprintf("the requested audience is not a known application: %s", audience),
 			}, nil
 		}
-		if organization != targetApplication.Organization && !targetApplication.IsShared {
+		if organization != targetApplication.Organization && !targetApplication.AllowsUsersOfAnyOrganization() {
 			return nil, &TokenError{
 				Error:            InvalidTarget,
 				ErrorDescription: fmt.Sprintf("the requested audience: %s does not serve the organization: %s", audience, organization),

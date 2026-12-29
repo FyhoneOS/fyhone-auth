@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "ユーザーの追加に失敗しました",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "イニットスコアの取得に失敗しました。エラー：%w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "アプリケーションは新しいアカウントの登録を許可しません"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "ユーザーの作成に失敗しました。ユーザー情報が無効です：%s",
     "Failed to login in: %s": "ログインできませんでした：%s",
     "Invalid token": "無効なトークン",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "有料ユーザー「%s」には有効または保留中のサブスクリプションがなく、アプリケーション「%s」にはデフォルトの価格設定がありません",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "もう一度サインインしてください",
     "Requested scope exceeds original device authorization scope": "要求されたスコープが元のデバイス認可のスコープを超えています",
     "Signing in with a verification code or a magic link is not enabled for your account": "お使いのアカウントでは、確認コードまたはマジックリンクでのサインインは有効になっていません",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "プロバイダー名：%sとユーザー名：%s（%s）のアカウントは存在しません。新しいアカウントとしてサインアップすることはできません。 ITサポートに連絡してください",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "プロバイダのアカウント：%s とユーザー名：%s (%s) は既に別のアカウント：%s (%s) にリンクされています",
     "The application does not match the device authorization request": "アプリケーションがデバイス認可リクエストと一致しません",
+    "the application for user %s is not found": "ユーザー「%s」のアプリケーションが見つかりません",
     "The application: %s does not exist": "アプリケーション: %sは存在しません",
     "The application: %s has disabled users to signin": "アプリケーション: %s はユーザーのサインインを無効にしました",
     "The group: %s does not exist": "グループ: %sは存在しません",
-    "The login method: login with LDAP is not enabled for the application": "このアプリケーションでは LDAP ログインは有効になっていません",
-    "The login method: login with SMS is not enabled for the application": "このアプリケーションでは SMS ログインは有効になっていません",
-    "The login method: login with WebAuthn is not enabled for the application": "このアプリケーションでは WebAuthn によるログインは有効になっていません",
     "The login method: login with email is not enabled for the application": "このアプリケーションではメールログインは有効になっていません",
     "The login method: login with face is not enabled for the application": "このアプリケーションでは顔認証ログインは有効になっていません",
+    "The login method: login with LDAP is not enabled for the application": "このアプリケーションでは LDAP ログインは有効になっていません",
     "The login method: login with magic link is not enabled for the application": "このアプリケーションではマジックリンクによるログインが有効になっていません",
     "The login method: login with password is not enabled for the application": "ログイン方法：パスワードでのログインはアプリケーションで有効になっていません",
+    "The login method: login with SMS is not enabled for the application": "このアプリケーションでは SMS ログインは有効になっていません",
+    "The login method: login with WebAuthn is not enabled for the application": "このアプリケーションでは WebAuthn によるログインは有効になっていません",
     "The order: %s does not exist": "注文：%s は存在しません",
     "The organization: %s does not exist": "組織「%s」は存在しません",
     "The organization: %s has disabled users to signin": "組織: %s はユーザーのサインインを無効にしました",
+    "the organization: %s is not found": "組織「%s」が見つかりません",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "組織のパスワード難読化の設定が正しくありません。管理者に組織設定で修正するよう依頼してください",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "この組織では %s パスワード難読化が有効です。ログインページからサインインするか、API を呼び出す前にパスワードを暗号化してください",
     "The plan: %s does not exist": "プラン: %sは存在しません",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "不明な認証タイプ（パスワードまたはプロバイダーではない）",
     "User's tag: %s is not listed in the application's tags": "ユーザータグ「%s」はアプリケーションのタグに含まれていません",
     "UserCode Expired": "ユーザーコードの有効期限が切れています",
-    "UserCode Invalid": "ユーザーコードが無効です",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "有料ユーザー「%s」には有効または保留中のサブスクリプションがなく、アプリケーション「%s」にはデフォルトの価格設定がありません",
-    "the application for user %s is not found": "ユーザー「%s」のアプリケーションが見つかりません",
-    "the organization: %s is not found": "組織「%s」が見つかりません"
+    "UserCode Invalid": "ユーザーコードが無効です"
   },
   "cas": {
     "Service %s and %s do not match": "サービス%sと%sは一致しません"

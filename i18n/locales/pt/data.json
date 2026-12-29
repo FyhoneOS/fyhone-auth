@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Falha ao adicionar usuário",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Falha ao obter pontuação inicial, erro: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "O aplicativo não permite a criação de novas contas"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "Falha ao criar usuário, as informações são inválidas: %s",
     "Failed to login in: %s": "Falha ao fazer login em: %s",
     "Invalid token": "Token inválido",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "O usuário pago %s não possui assinatura ativa ou pendente e o aplicativo: %s não possui preço padrão",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Faça login novamente",
     "Requested scope exceeds original device authorization scope": "O escopo solicitado excede o escopo da autorização de dispositivo original",
     "Signing in with a verification code or a magic link is not enabled for your account": "O login com código de verificação ou link mágico não está habilitado para sua conta",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "A conta do provedor: %s e nome de usuário: %s (%s) não existe e não é permitido criar nova conta, entre em contato com o suporte de TI",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "A conta do provedor: %s e nome de usuário: %s (%s) já está vinculada a outra conta: %s (%s)",
     "The application does not match the device authorization request": "A aplicação não corresponde à solicitação de autorização de dispositivo",
+    "the application for user %s is not found": "o aplicativo para o usuário %s não foi encontrado",
     "The application: %s does not exist": "O aplicativo: %s não existe",
     "The application: %s has disabled users to signin": "O aplicativo: %s desativou o login de usuários",
     "The group: %s does not exist": "O grupo: %s não existe",
-    "The login method: login with LDAP is not enabled for the application": "O método de login com LDAP não está habilitado para o aplicativo",
-    "The login method: login with SMS is not enabled for the application": "O método de login com SMS não está habilitado para o aplicativo",
-    "The login method: login with WebAuthn is not enabled for the application": "O método de login: login com WebAuthn não está habilitado para o aplicativo",
     "The login method: login with email is not enabled for the application": "O método de login com e-mail não está habilitado para o aplicativo",
     "The login method: login with face is not enabled for the application": "O método de login com reconhecimento facial não está habilitado para o aplicativo",
+    "The login method: login with LDAP is not enabled for the application": "O método de login com LDAP não está habilitado para o aplicativo",
     "The login method: login with magic link is not enabled for the application": "O método de login: login com link mágico não está habilitado para o aplicativo",
     "The login method: login with password is not enabled for the application": "O método de login com senha não está habilitado para o aplicativo",
+    "The login method: login with SMS is not enabled for the application": "O método de login com SMS não está habilitado para o aplicativo",
+    "The login method: login with WebAuthn is not enabled for the application": "O método de login: login com WebAuthn não está habilitado para o aplicativo",
     "The order: %s does not exist": "O pedido: %s não existe",
     "The organization: %s does not exist": "A organização: %s não existe",
     "The organization: %s has disabled users to signin": "A organização: %s desativou o login de usuários",
+    "the organization: %s is not found": "a organização: %s não foi encontrada",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "O ofuscador de senhas da organização está configurado incorretamente, peça ao administrador para corrigi-lo nas configurações da organização",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "A senha deve ser criptografada com o ofuscador de senhas %s da organização. Entre pela página de login ou criptografe a senha antes de chamar a API",
     "The plan: %s does not exist": "O plano: %s não existe",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Tipo de autenticação desconhecido (não é senha ou provedor)",
     "User's tag: %s is not listed in the application's tags": "A tag do usuário: %s não está listada nas tags do aplicativo",
     "UserCode Expired": "Código de usuário expirado",
-    "UserCode Invalid": "Código de usuário inválido",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "O usuário pago %s não possui assinatura ativa ou pendente e o aplicativo: %s não possui preço padrão",
-    "the application for user %s is not found": "o aplicativo para o usuário %s não foi encontrado",
-    "the organization: %s is not found": "a organização: %s não foi encontrada"
+    "UserCode Invalid": "Código de usuário inválido"
   },
   "cas": {
     "Service %s and %s do not match": "O serviço %s e %s não correspondem"

@@ -1,7 +1,12 @@
 {
   "account": {
     "Failed to add user": "Не вдалося додати користувача",
+    "Failed to create organization": "Failed to create organization",
     "Get init score failed, error: %w": "Не вдалося отримати початковий бал, помилка: %w",
+    "Organization display name cannot be blank": "Organization display name cannot be blank",
+    "Organization display name is too long": "Organization display name is too long",
+    "Please create an organization or enter an invitation code": "Please create an organization or enter an invitation code",
+    "The application does not allow creating an organization": "The application does not allow creating an organization",
     "The application does not allow to sign up new account": "Додаток не дозволяє реєструвати нові облікові записи"
   },
   "application": {
@@ -28,6 +33,8 @@
     "Failed to create user, user information is invalid: %s": "Не вдалося створити користувача, інформація недійсна: %s",
     "Failed to login in: %s": "Не вдалося увійти: %s",
     "Invalid token": "Недійсний токен",
+    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "Користувач %s не має активної або очікуваної підписки, а додаток: %s не має типової ціни",
+    "Please choose an organization to sign in": "Please choose an organization to sign in",
     "Please sign in again": "Увійдіть ще раз",
     "Requested scope exceeds original device authorization scope": "Запитана область перевищує область початкової авторизації пристрою",
     "Signing in with a verification code or a magic link is not enabled for your account": "Вхід за кодом підтвердження або магічним посиланням для вашого облікового запису не ввімкнено",
@@ -36,19 +43,21 @@
     "The account for provider: %s and username: %s (%s) does not exist and is not allowed to sign up as new account, please contact your IT support": "Обліковий запис для провайдера: %s та імені користувача: %s (%s) не існує і не дозволяється реєструвати як новий, зверніться до IT-підтримки",
     "The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "Обліковий запис для провайдера: %s та імені користувача: %s (%s) уже пов’язаний з іншим обліковим записом: %s (%s)",
     "The application does not match the device authorization request": "Застосунок не відповідає запиту на авторизацію пристрою",
+    "the application for user %s is not found": "Додаток для користувача %s не знайдено",
     "The application: %s does not exist": "Додаток: %s не існує",
     "The application: %s has disabled users to signin": "Додаток: %s вимкнув вхід користувачів",
     "The group: %s does not exist": "Група: %s не існує",
-    "The login method: login with LDAP is not enabled for the application": "Метод входу через LDAP не увімкнено для цього додатка",
-    "The login method: login with SMS is not enabled for the application": "Метод входу через SMS не увімкнено для цього додатка",
-    "The login method: login with WebAuthn is not enabled for the application": "Метод входу: вхід за допомогою WebAuthn не ввімкнено для застосунку",
     "The login method: login with email is not enabled for the application": "Метод входу через email не увімкнено для цього додатка",
     "The login method: login with face is not enabled for the application": "Метод входу через обличчя не увімкнено для цього додатка",
+    "The login method: login with LDAP is not enabled for the application": "Метод входу через LDAP не увімкнено для цього додатка",
     "The login method: login with magic link is not enabled for the application": "Метод входу: вхід за магічним посиланням не увімкнено для цього застосунку",
     "The login method: login with password is not enabled for the application": "Метод входу через пароль не увімкнено для цього додатка",
+    "The login method: login with SMS is not enabled for the application": "Метод входу через SMS не увімкнено для цього додатка",
+    "The login method: login with WebAuthn is not enabled for the application": "Метод входу: вхід за допомогою WebAuthn не ввімкнено для застосунку",
     "The order: %s does not exist": "Замовлення: %s не існує",
     "The organization: %s does not exist": "Організація: %s не існує",
     "The organization: %s has disabled users to signin": "Організація: %s вимкнула вхід користувачів",
+    "the organization: %s is not found": "Організація: %s не знайдена",
     "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Обфускатор паролів організації налаштовано неправильно, попросіть адміністратора виправити його в налаштуваннях організації",
     "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Пароль має бути зашифрований обфускатором паролів %s організації. Увійдіть через сторінку входу або зашифруйте пароль перед викликом API",
     "The plan: %s does not exist": "План: %s не існує",
@@ -69,10 +78,7 @@
     "Unknown authentication type (not password or provider)": "Невідомий тип автентифікації (не пароль і не провайдер)",
     "User's tag: %s is not listed in the application's tags": "Тег користувача: %s відсутній у тегах додатка",
     "UserCode Expired": "UserCode застарів",
-    "UserCode Invalid": "UserCode недійсний",
-    "paid-user %s does not have active or pending subscription and the application: %s does not have default pricing": "Користувач %s не має активної або очікуваної підписки, а додаток: %s не має типової ціни",
-    "the application for user %s is not found": "Додаток для користувача %s не знайдено",
-    "the organization: %s is not found": "Організація: %s не знайдена"
+    "UserCode Invalid": "UserCode недійсний"
   },
   "cas": {
     "Service %s and %s do not match": "Сервіс %s і %s не збігаються"
